@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Guía visual interactiva para entender el taller de ejecución de órdenes con aprendizaje por refuerzo.">
+<title>El ritmo de una orden · Guía visual RL / TWAP</title>
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #f5f4ee; --card: #fffefa; --ink: #142b32; --muted: #4f6367;
+    --line: #d5dfd9; --navy: #102b32; --teal: #006c61; --mint: #bff2db;
+    --rust: #a43d25; --blue: #39569a; --wash: #eaf4ed; --amber: #fcf0d8;
+    --mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 system-ui, sans-serif; }
+  a { color: var(--teal); text-underline-offset: .2em; }
+  button, input, select { font: inherit; accent-color: var(--teal); }
+  button, select { min-height: 42px; color: var(--ink); background: var(--card); border: 1px solid #b9c9c3; border-radius: 9px; padding: .42rem .7rem; }
+  button, summary, select { cursor: pointer; }
+  button:hover, button[aria-pressed="true"] { background: var(--wash); border-color: var(--teal); }
+  :focus-visible { outline: 3px solid #267aab; outline-offset: 4px; }
+  input[type="range"] { display: block; width: 100%; margin: .2rem 0 0; min-height: 28px; }
+  label { display: block; font-weight: 660; }
+  output { font: 600 .88rem var(--mono); white-space: nowrap; color: var(--teal); }
+  p, figure { margin: 0; }
+  p + p { margin-top: .65rem; }
+  code, .mono { font-family: var(--mono); font-size: .92em; }
+  h1, h2, h3 { margin: 0; line-height: 1.1; text-wrap: balance; }
+  h1, h2 { font-family: Georgia, 'Times New Roman', serif; font-weight: 500; letter-spacing: -.045em; }
+  h1 { font-size: clamp(3rem, 7.3vw, 6.1rem); }
+  h2 { font-size: clamp(2.05rem, 4.6vw, 3.65rem); }
+  h3 { font-size: 1.17rem; letter-spacing: -.02em; }
+  small, .small, figcaption { color: var(--muted); font-size: .88rem; }
+  figcaption { margin-top: .45rem; }
+  .shell { width: min(1160px, calc(100% - 48px)); margin-inline: auto; }
+  .skip { position: absolute; left: 1rem; top: .5rem; background: var(--card); padding: .5rem; z-index: 9; transform: translateY(-180%); }
+  .skip:focus { transform: none; }
+  .hero { background: var(--navy); color: #f7fcf5; padding: 2rem 0 3.1rem; }
+  .mast { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .6rem 1rem; padding-bottom: 1rem; border-bottom: 1px solid #49636a; }
+  .tag { font: 650 .75rem/1.4 var(--mono); letter-spacing: .13em; text-transform: uppercase; }
+  .hero .tag { color: var(--mint); }
+  .hero-body { padding-top: 2.65rem; display: grid; grid-template-columns: 1.1fr .9fr; align-items: center; gap: clamp(1.5rem, 5vw, 4.5rem); }
+  .hero h1 { margin: .55rem 0 1.05rem; }
+  .hero p { color: #d5e5e0; max-width: 51ch; }
+  .hero figure { padding: .95rem; border: 1px solid #49636a; border-radius: 14px; }
+  .hero svg { display: block; width: 100%; height: auto; }
+  .hero figcaption { color: #d5e5e0; }
+  .jump { position: sticky; z-index: 2; top: 0; background: var(--paper); border-bottom: 1px solid var(--line); }
+  .jump .shell { display: flex; flex-wrap: wrap; gap: .2rem 1.4rem; padding-block: .6rem; }
+  .jump a { font-weight: 680; font-size: .89rem; text-decoration: none; padding: .18rem 0; }
+  .jump a:hover { text-decoration: underline; }
+  main > section { padding: clamp(2.5rem, 6vw, 4.8rem) 0; border-bottom: 1px solid var(--line); scroll-margin-top: 5rem; }
+  .section-head { display: grid; grid-template-columns: 1.1fr .9fr; gap: 1.15rem 2rem; align-items: end; margin-bottom: 1.55rem; }
+  .section-head .tag { display: block; color: var(--teal); margin-bottom: .35rem; }
+  .section-head p { max-width: 56ch; color: var(--muted); }
+  .panel { min-width: 0; background: var(--card); padding: clamp(.85rem, 2.4vw, 1.5rem); border: 1px solid var(--line); border-radius: 15px; }
+  .panel > h3 { margin-bottom: .65rem; }
+  .panel > p + div, .panel > p + figure { margin-top: .7rem; }
+  .grid-2, .grid-3, .grid-4 { display: grid; gap: .95rem; }
+  .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .stack { display: grid; gap: 1rem; }
+  .ribbon { display: flex; min-height: 13px; overflow: hidden; border-radius: 12px; margin-bottom: .7rem; }
+  .ribbon span:nth-child(1) { background: #005d53; }
+  .ribbon span:nth-child(2) { background: #479982; }
+  .ribbon span:nth-child(3) { background: #536bb0; }
+  .ribbon span:nth-child(4) { background: #a95233; }
+  .score { display: block; font: 600 1.5rem var(--mono); color: var(--teal); margin-bottom: .5rem; }
+  .rubric h3 { margin-bottom: .45rem; }
+  .callout { background: var(--wash); border-left: 4px solid #368676; border-radius: 0 10px 10px 0; padding: .8rem .95rem; }
+  .callout.amber { background: var(--amber); border-color: #a45b2d; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); gap: .6rem 1rem; }
+  .control-line { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: baseline; gap: .1rem .5rem; }
+  .control select { width: 100%; margin-top: .3rem; }
+  .buttons { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .buttons button { font-size: .87rem; }
+  .flow-buttons button { flex: 1 1 105px; }
+  .flow-text { min-height: 5.1rem; margin-top: .7rem; padding: .75rem .85rem; background: var(--wash); border-radius: 9px; }
+  .timeline { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr); margin: .9rem 0 .45rem; }
+  .timeline > div { background: #e5e9e4; border-right: 2px solid var(--card); padding: .5rem .42rem; font: 650 .76rem/1.4 var(--mono); overflow-wrap: anywhere; }
+  .timeline > div:nth-child(2) { background: var(--mint); color: #114939; }
+  .timeline > div:first-child { border-radius: 7px 0 0 7px; }
+  .timeline > div:last-child { border-radius: 0 7px 7px 0; border: 0; }
+  .lab { display: grid; grid-template-columns: minmax(235px, .74fr) minmax(0, 1.75fr); gap: 1.15rem; }
+  .lab > aside { display: grid; align-content: start; gap: .9rem; }
+  .lab-figure { min-width: 0; }
+  .chart { display: block; width: 100%; height: 250px; overflow: visible; }
+  .chart.medium { height: 208px; }
+  .chart.short { height: 150px; }
+  .legend { list-style: none; padding: 0; margin: .4rem 0 .1rem; display: flex; flex-wrap: wrap; gap: .2rem 1rem; font-size: .83rem; color: var(--muted); }
+  .legend li { display: inline-flex; align-items: center; gap: .38rem; }
+  .key { display: inline-block; width: 1.3rem; border-top: 3px solid var(--teal); }
+  .key.plan { border-color: var(--muted); border-top-style: dashed; }
+  .key.rust { border-color: var(--rust); border-top-style: dotted; }
+  .key.blue { border-color: var(--blue); }
+  .key.marks { width: .45rem; height: .55rem; border: 0; background: var(--teal); }
+  .metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: .65rem 0; padding: .55rem 0; border-block: 1px solid var(--line); gap: .45rem; }
+  .metrics span { display: block; color: var(--muted); font-size: .79rem; }
+  .metrics strong { font: 650 clamp(.8rem, 2vw, 1.07rem) var(--mono); overflow-wrap: anywhere; }
+  .formula { padding: .62rem .7rem; background: var(--wash); border-radius: 8px; margin: .55rem 0; font: .88rem/1.6 var(--mono); overflow-wrap: anywhere; }
+  .mini-flow { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; font-size: .87rem; margin: .65rem 0; }
+  .mini-flow span { background: var(--wash); padding: .35rem .52rem; border-radius: 5px; }
+  .table-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: .88rem; }
+  th, td { text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); padding: .48rem .45rem; }
+  thead th { color: var(--muted); font-size: .8rem; }
+  td.num { text-align: right; white-space: nowrap; font-family: var(--mono); }
+  tr.chosen { background: var(--wash); }
+  details { border-top: 1px solid var(--line); padding: .65rem 0; }
+  summary { font-weight: 660; }
+  details p { margin-top: .45rem; }
+  .checks { padding-left: 1.2rem; margin: .3rem 0 0; }
+  .checks li + li { margin-top: .5rem; }
+  footer { padding: 1.75rem 0 2.4rem; font-size: .85rem; color: var(--muted); }
+  footer p { overflow-wrap: anywhere; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+  @media (max-width: 820px) {
+    .hero-body, .section-head, .lab { grid-template-columns: 1fr; }
+    .hero figure { max-width: 510px; }
+    .lab > aside { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 570px) {
+    .shell { width: calc(100% - 24px); }
+    .grid-2, .grid-3, .lab > aside { grid-template-columns: 1fr; }
+    .jump { position: static; }
+    main > section { scroll-margin-top: 0; }
+    .chart { height: 220px; }
+    .chart.medium { height: 190px; }
+    .hero { padding-bottom: 1.55rem; }
+    .hero-body { padding-top: 1.45rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<header class="hero">
+  <div class="shell">
+    <div class="mast"><span class="tag">MIAX / Taller de ejecución</span><span class="tag">Cuaderno visual · RL / TWAP</span></div>
+    <div class="hero-body">
+      <div>
+        <div class="tag">Una decisión cada cinco segundos</div>
+        <h1>El ritmo de<br>una orden</h1>
+        <p>Imagina una compra de 50 títulos repartida en 500 oportunidades. Cada vez decides si compras un título o esperas. Recorre el episodio, cambia el objetivo y mira qué tendría que aprender el agente.</p>
+      </div>
+      <figure>
+        <svg viewBox="0 0 460 234" role="img" aria-labelledby="hero-chart-title">
+          <title id="hero-chart-title">La ejecución por títulos sigue una escalera alrededor del plan lineal</title>
+          <path d="M49 30V183H427 M49 132H427 M49 81H427 M49 30H427" fill="none" stroke="#49636a"/>
+          <path d="M49 183L427 30" fill="none" stroke="#dceae5" stroke-dasharray="7 6" stroke-width="2"/>
+          <path d="M49 183H75V158H131V132H197V107H252V81H317V56H385V30H427" fill="none" stroke="#bff2db" stroke-width="4"/>
+          <g fill="#bff2db"><circle cx="75" cy="158" r="4"/><circle cx="131" cy="132" r="4"/><circle cx="197" cy="107" r="4"/><circle cx="252" cy="81" r="4"/><circle cx="317" cy="56" r="4"/><circle cx="385" cy="30" r="4"/></g>
+          <g fill="#dceae5" font-family="system-ui" font-size="16"><text x="49" y="220">Inicio</text><text x="427" y="220" text-anchor="end">Plazo</text><text x="49" y="20">Títulos acumulados</text></g>
+        </svg>
+        <figcaption>La diagonal es la referencia. Cada salto de la escalera representa una orden hija.</figcaption>
+      </figure>
+    </div>
+  </div>
+</header>
+<nav class="jump" aria-label="Índice de la guía"><div class="shell">
+  <a href="#mapa">01 Entrega</a><a href="#entorno">02 Entorno</a><a href="#twap">03 Simulador TWAP</a><a href="#aprendizaje">04 Entrenamiento</a><a href="#precio">05 Precio</a><a href="#repaso">06 Repaso</a>
+</div></nav>
+<main id="contenido" class="shell">
+<section id="mapa" aria-labelledby="mapa-title">
+  <header class="section-head"><div><span class="tag">01 / Mapa de la práctica</span><h2 id="mapa-title">Cuatro ejercicios, una orden</h2></div><p>El enunciado da peso a la motivación. En el notebook ejecutado, señala qué bloques cambiaste y explica por qué cada decisión produce el comportamiento que muestras.</p></header>
+  <div class="ribbon" aria-hidden="true"><span style="width:35%"></span><span style="width:35%"></span><span style="width:15%"></span><span style="width:15%"></span></div>
+  <div class="grid-4 rubric">
+    <article class="panel"><span class="score">3,5 pt</span><h3>Completar el ciclo</h3><p>Generar episodios, entrenar, ejecutar la política y mostrar sus resultados.</p></article>
+    <article class="panel"><span class="score">3,5 pt</span><h3>Aprender el ritmo TWAP</h3><p>Diseñar la recompensa, justificar el estado y la parametría y enseñar trayectorias de varios episodios.</p></article>
+    <article class="panel"><span class="score">1,5 pt</span><h3>Adaptar ε</h3><p>Definir qué cuenta como progreso y cómo ese progreso reduce la exploración.</p></article>
+    <article class="panel"><span class="score">1,5 pt</span><h3>Probar una mejora</h3><p>Ampliar el estado, cambiar el objetivo temporal o introducir una mejora de entrenamiento que puedas explicar.</p></article>
+  </div>
+</section>
+
+<section id="entorno" aria-labelledby="entorno-title">
+  <header class="section-head"><div><span class="tag">02 / Entorno y datos</span><h2 id="entorno-title">De una sesión a una decisión</h2></div><p>La orden madre fija el volumen y el plazo. Una compra agresiva envía una hija de un título. El simulador supone impacto y costes de transacción nulos.</p></header>
+  <div class="grid-2">
+    <article class="panel">
+      <h3>Recorta un episodio dentro de un día</h3>
+      <p>Repsol o Santander, uno basta. La estructura es <code>partición → día → DataFrame de fotos</code>. Cada día contiene fotos de 13:00 a 17:25 aproximadamente, con bid y ask de primer nivel, sus tamaños, último precio y volumen acumulado de sesión. Los ficheros opcionales amplían la profundidad del libro y aportan ejecuciones de mercado.</p>
+      <div class="timeline" aria-label="Segmentos de una sesión, anchuras esquemáticas"><div>Lookback<br>60 fotos</div><div>Episodio<br>400–600 decisiones</div><div>Resto de<br>la sesión</div></div>
+      <p class="small"><code>episode_full</code> incluye el <i>lookback</i> de 5 min para calcular variables móviles desde el arranque. El agente puede actuar dentro de <code>episode</code>. El recorte necesita suficiente historial y debe caber en ese día.</p>
+    </article>
+    <article class="panel">
+      <h3>Sigue el ciclo del notebook</h3>
+      <div class="buttons flow-buttons" aria-label="Etapas de un episodio">
+        <button type="button" data-flow="0" aria-pressed="true">1. Parámetros</button><button type="button" data-flow="1" aria-pressed="false">2. Reset</button><button type="button" data-flow="2" aria-pressed="false">3. Acción</button><button type="button" data-flow="3" aria-pressed="false">4. Step</button><button type="button" data-flow="4" aria-pressed="false">5. Aprender</button>
+      </div>
+      <div id="flow-text" class="flow-text" aria-live="polite"><strong>Define T y Q.</strong> La plantilla sortea entre 400 y 600 pasos y una fracción cercana al 7,5–12,5 %. El producto, pasado a entero, fija los títulos de la orden madre.</div>
+      <p class="small">El cuaderno <code>execution_lab-step_by_step.ipynb</code> aísla las funciones de <code>BestExecutionEnv</code>. El principal las reúne y añade el entrenamiento. El agente incluido usa TensorFlow/Keras. El enunciado permite PyTorch o un método tabular.</p>
+    </article>
+  </div>
+  <div class="grid-2" style="margin-top:1rem">
+    <p class="callout"><strong>La escala del taller.</strong> Con 12 pasos por minuto, 400–600 pasos equivalen a <strong>33:20–50:00 min</strong>. Los 90–120 min de los apuntes ilustran otra duración posible y requerirían 1.080–1.440 pasos.</p>
+    <p class="callout"><strong>Particiones.</strong> Los ficheros principales separan unos 60 días de 2018 para entrenar y dos bloques de unos 30 días de 2019. El ejercicio 2 permite mostrar ejemplos de entrenamiento. Para medir generalización, reserva días de test al ajustar parámetros.</p>
+  </div>
+</section>
+
+<section id="twap" aria-labelledby="twap-title">
+  <header class="section-head"><div><span class="tag">03 / Laboratorio de ejecución</span><h2 id="twap-title">Comprar o esperar</h2></div><p>Un TWAP reparte la cantidad a un ritmo uniforme en el tiempo. Mueve el plazo o el volumen, compara políticas e inspecciona una decisión concreta.</p></header>
+  <div class="panel lab">
+    <aside aria-label="Controles del episodio">
+      <div class="control"><div class="control-line"><label for="steps">Horizonte</label><output id="steps-out" for="steps"></output></div><input id="steps" type="range" min="12" max="1440" value="500"></div>
+      <div class="control"><div class="control-line"><label for="ratio">Fracción de pasos de compra</label><output id="ratio-out" for="ratio"></output></div><input id="ratio" type="range" min="1" max="100" step="0.5" value="10"></div>
+      <div class="control"><label for="policy">Política que se dibuja</label><select id="policy"><option value="twap">TWAP de referencia</option><option value="front">Comprar cuanto antes</option><option value="late">Comprar al final</option><option value="random">Aleatoria con P(comprar) = Q/T</option><option value="sparse">Cada 15 pasos</option></select></div>
+      <div class="buttons" aria-label="Ejemplos de horizonte y volumen"><button type="button" data-preset="500,10">500 / 50</button><button type="button" data-preset="720,50">720 / 360</button><button type="button" data-preset="720,100">720 / 720</button><button type="button" data-preset="24,25">24 / 6</button></div>
+      <p id="cadence" class="callout small"></p>
+    </aside>
+    <figure class="lab-figure">
+      <svg id="twap-chart" class="chart" role="img" aria-label="Trayectoria de ejecución acumulada, plan lineal y barras de compra"></svg>
+      <ul class="legend" aria-label="Leyenda"><li><i class="key plan"></i>Plan lineal</li><li><i class="key"></i>Política elegida</li><li><i class="key marks"></i>Una hija</li><li><i class="key blue"></i>Paso inspeccionado</li></ul>
+      <div class="metrics" id="episode-metrics" aria-live="polite"><div><span>Ejecutados</span><strong id="completed"></strong></div><div><span>Fin del episodio</span><strong id="end-step"></strong></div><div><span>Desvío medio del plan</span><strong id="mae"></strong></div></div>
+      <figcaption>Desvío medio absoluto en títulos frente a la diagonal, sobre todo el plazo planificado. Si el agente termina pronto, la curva se queda plana hasta el plazo para poder comparar ritmos.</figcaption>
+    </figure>
+  </div>
+  <div class="grid-2" style="margin-top:1rem">
+    <article class="panel">
+      <h3>Inspecciona el estado antes de actuar</h3>
+      <div class="control-line"><label for="at-step">Paso de la trayectoria</label><output id="at-step-out" for="at-step"></output></div><input id="at-step" type="range" min="1" max="500" value="51">
+      <div id="step-status" class="formula" aria-live="polite"></div>
+      <p>Si la fracción de <strong>volumen pendiente</strong> supera a la de <strong>tiempo pendiente</strong>, vas por detrás. Si son iguales, estás en el plan. En este TWAP de ejemplo se compra si estás igual o por detrás, y se espera si vas por delante.</p>
+      <p class="small">Una tabla Q de 2 × 2 puede aproximar la idea con dos estados y dos acciones. El corte coherente con esta convención es <em>por delante</em> frente a <em>en plan o por detrás</em>. Al agrupar así se pierde la magnitud del desvío y la cercanía al plazo.</p>
+    </article>
+    <article class="panel">
+      <h3>Puntúa las dos acciones</h3>
+      <div class="controls">
+        <div class="control"><label for="reward">Recompensa didáctica</label><select id="reward"><option value="rule">Coincidir con la regla TWAP</option><option value="track">Penalizar distancia a la diagonal</option><option value="finish">Penalizar solo lo pendiente al final</option></select></div>
+        <div class="control"><div class="control-line"><label for="lambda">Penalización por título pendiente (λ)</label><output id="lambda-out" for="lambda"></output></div><input id="lambda" type="range" min="0" max="5" value="2" step="0.25"></div>
+      </div>
+      <p id="reward-formula" class="formula"></p>
+      <div class="table-wrap"><table><thead><tr><th scope="col">Acción</th><th scope="col">Tras actuar</th><th scope="col">Recompensa</th></tr></thead><tbody id="reward-rows"></tbody></table></div>
+      <p id="reward-insight" class="small" aria-live="polite" style="margin-top:.5rem"></p>
+    </article>
+  </div>
+  <p class="callout" style="margin-top:1rem"><strong>Prueba rápida.</strong> Usa 24 pasos y 6 títulos. Compara «Comprar cuanto antes» con TWAP. Cambia a «Penalizar solo lo pendiente al final» y comprueba qué señal recibe el agente durante el episodio. La tabla puntúa un paso de la política seleccionada. El entrenamiento usa retornos que incluyen recompensas futuras.</p>
+  <details style="margin-top:1rem"><summary>De la recompensa de un paso al comportamiento aprendido</summary><p>Estos controles calculan la señal que produciría cada acción en un estado. Para entrenar, el agente acumula experiencias e intenta maximizar el retorno esperado. La recompensa por coincidir con la regla le da una referencia explícita. La penalización de distancia expresa el objetivo de seguimiento con otra convención de redondeo. La recompensa terminal añade el coste del volumen pendiente. La escala de λ y γ cambia el compromiso entre ritmo y finalización, y exige comprobar trayectorias completas.</p><p>En el notebook, <code>reset</code> puede precalcular el VWAP de todo el episodio porque el mercado se reproduce sin impacto. Esa referencia sirve para evaluar y, si se decide así, para construir la recompensa. El estado y la política durante la ejecución deben conservar la información disponible en el instante de decidir.</p></details>
+</section>
+
+<section id="aprendizaje" aria-labelledby="aprendizaje-title">
+  <header class="section-head"><div><span class="tag">04 / Entrenamiento</span><h2 id="aprendizaje-title">Cuándo explorar y qué recordar</h2></div><p>Q(s, a) estima el retorno esperado al tomar una acción en un estado y seguir la política. ε controla la exploración, γ pesa las recompensas futuras y α regula las actualizaciones.</p></header>
+  <div class="stack">
+    <article class="panel">
+      <h3>ε por calendario frente a ε por progreso</h3>
+      <p>En la rama de exploración el agente muestrea una acción. Si esa rama compra con probabilidad <em>p</em> y la acción preferida es esperar, la probabilidad total de comprar es <em>ε · p</em>. El ejemplo del repositorio fuerza la primera compra del episodio.</p>
+      <div class="controls">
+        <div class="control"><label for="progress">Trayectoria de evaluación simulada</label><select id="progress"><option value="steady">Mejora sostenida</option><option value="stall">Mejora inicial y meseta</option><option value="noise">Sin mejora sostenida</option></select></div>
+        <div class="control"><div class="control-line"><label for="threshold">Mejora mínima (puntos)</label><output id="threshold-out" for="threshold"></output></div><input id="threshold" type="range" min="2" max="20" step="1" value="8"></div>
+        <div class="control"><div class="control-line"><label for="eps-floor">Suelo de ε</label><output id="eps-floor-out" for="eps-floor"></output></div><input id="eps-floor" type="range" min="0" max="0.5" step="0.05" value="0.1"></div>
+      </div>
+      <figure>
+        <svg id="epsilon-chart" class="chart" role="img" aria-label="Puntuación simulada y comparación de épsilon fijo por calendario y adaptativo por progreso"></svg>
+        <ul class="legend" aria-label="Leyenda"><li><i class="key blue"></i>Puntuación de evaluación</li><li><i class="key"></i>ε por progreso</li><li><i class="key rust"></i>ε por calendario</li></ul>
+        <figcaption id="eps-caption" aria-live="polite"></figcaption>
+      </figure>
+      <p class="small" style="margin-top:.65rem">Ejemplo de métrica para el ejercicio 3: evalúa la política sin exploración en un conjunto fijo de episodios. Prioriza que complete la orden y luego que reduzca el desvío TWAP. Aquí la puntuación es sintética y la regla exige dos evaluaciones consecutivas por encima del último hito más el umbral.</p>
+    </article>
+    <div class="grid-2">
+      <article class="panel">
+        <h3>γ · ¿Cuánto cuenta el futuro?</h3>
+        <div class="control-line"><label for="gamma">Descuento por paso</label><output id="gamma-out" for="gamma"></output></div><input id="gamma" type="range" min="0.9" max="1" step="0.001" value="0.99">
+        <svg id="gamma-chart" class="chart medium" role="img" aria-label="Peso gamma elevado a la distancia en pasos"></svg>
+        <p id="gamma-readout" class="formula" aria-live="polite"></p>
+        <p class="small">En tareas episódicas, γ puede tomar valores de 0 a 1. Aquí ampliamos visualmente el tramo alto. Una penalización al final puede pesar muy poco al comienzo de un episodio de 500 pasos. Compara 0,990 con 0,999.</p>
+      </article>
+      <article class="panel">
+        <h3>α · ¿Cuánto cambia un valor Q?</h3>
+        <div class="control-line"><label for="alpha">Tamaño de actualización tabular</label><output id="alpha-out" for="alpha"></output></div><input id="alpha" type="range" min="0.01" max="1" step="0.01" value="0.25">
+        <svg id="alpha-chart" class="chart medium" role="img" aria-label="Actualización de un valor Q desde un valor anterior hacia un objetivo"></svg>
+        <p id="alpha-readout" class="formula" aria-live="polite"></p>
+        <p class="small">En Q-learning tabular, α mueve directamente una celda hacia su objetivo. En el agente neuronal del repo, α es la tasa del optimizador Adam sobre los pesos.</p>
+      </article>
+    </div>
+    <article class="panel">
+      <h3>Del replay buffer a Double DQN</h3>
+      <div class="mini-flow" aria-label="Flujo del entrenamiento"><span>Transición (s, a, r, s′, done)</span><b aria-hidden="true">→</b><span>Replay buffer</span><b aria-hidden="true">→</b><span>Mini-batch</span><b aria-hidden="true">→</b><span>Actualiza la red principal</span><b aria-hidden="true">→</b><span>Copia periódica a la red objetivo</span></div>
+      <p>La red principal <strong>elige</strong> la mejor acción para el siguiente estado y la red objetivo <strong>estima</strong> su valor. El objetivo de entrenamiento suma esa estimación descontada a la recompensa inmediata. Si la transición es terminal, el objetivo es solo la recompensa.</p>
+      <details style="margin-top:.6rem"><summary>Ver la actualización de Double DQN</summary><p class="formula">a* = argmax Q principal(s′, a)<br>y = r + γ · Q objetivo(s′, a*)<br>Si done = verdadero, y = r</p><p>La red aprende a acercar Q principal(s, a) a <em>y</em>. La pérdida mide la diferencia entre la predicción y ese objetivo. Para evaluar el ritmo del algoritmo, observa también las trayectorias de ejecución.</p></details>
+      <div class="table-wrap" style="margin-top:.6rem"><table><thead><tr><th scope="col">Ajuste de la plantilla</th><th scope="col">Qué cambia</th></tr></thead><tbody>
+        <tr><th scope="row"><code>buffer_size</code></th><td>Capacidad de transiciones. Más capacidad conserva experiencias antiguas durante más tiempo.</td></tr>
+        <tr><th scope="row"><code>batch_size</code></th><td>Transiciones por actualización. El agente del repo combina una muestra del buffer con la transición más reciente.</td></tr>
+        <tr><th scope="row"><code>learn_after</code> / <code>update_target_after</code></th><td>Pasos entre actualizaciones y entre copias de pesos. La plantilla los relaciona con el tamaño del batch.</td></tr>
+        <tr><th scope="row"><code>hidden_neurons</code></th><td>Capacidad de las capas ocultas. La tabla Q sustituye esas capas por valores por pareja estado–acción.</td></tr>
+        <tr><th scope="row"><code>nepisodes</code> / <code>n_log</code></th><td>Presupuesto de episodios y frecuencia de registro. El ejercicio 3 permite mantener el presupuesto fijo.</td></tr>
+        <tr><th scope="row"><code>epsilon</code> / <code>min_epsilon</code> / <code>epsilon_decay</code></th><td>Exploración inicial, suelo y magnitud del recorte clásico. En el ejercicio 3 cambia la condición que dispara el recorte.</td></tr>
+      </tbody></table></div>
+    </article>
+  </div>
+  <details style="margin-top:1rem"><summary>Tres caminos para el ejercicio opcional</summary><p><strong>Calidad de precio y dispersión.</strong> Añade al estado información del libro o de la tendencia y cambia la recompensa. Mide el coste de ejecución y su distribución entre episodios.</p><p><strong>Terminar cerca del 90 % del plazo.</strong> Define el instante objetivo y combina ritmo, finalización y volumen pendiente. El 90 % se refiere al tiempo consumido en la propuesta del enunciado.</p><p><strong>Entrenamiento adaptativo.</strong> Define una condición de parada basada en aprendizaje, guarda pesos y permite recuperar el entrenamiento. Otra opción de clase es cambiar la composición o capacidad del buffer y justificar qué experiencias interesa conservar.</p></details>
+</section>
+
+<section id="precio" aria-labelledby="precio-title">
+  <header class="section-head"><div><span class="tag">05 / Precios de ejecución</span><h2 id="precio-title">Entre dos fotos del libro</h2></div><p>La foto da una cotización en un instante. Para aproximar lo que pasó durante el intervalo necesitas fijar cómo se alinean el precio y el volumen.</p></header>
+  <div class="grid-2">
+    <article class="panel">
+      <h3>Modelo de precio con latencia</h3>
+      <div class="controls">
+        <div class="control"><label for="price-series">Serie para estimar el precio</label><select id="price-series"><option value="ask">Compra agresiva · ask</option><option value="mid">Mercado · precio medio (mid)</option></select></div>
+        <div class="control"><div class="control-line"><label for="latency">Latencia simulada</label><output id="latency-out" for="latency"></output></div><input id="latency" type="range" min="0" max="5" step="0.1" value="2"></div>
+      </div>
+      <figure><svg id="price-chart" class="chart medium" role="img" aria-label="Bid y ask en dos fotos con un precio interpolado según la latencia"></svg>
+        <figcaption id="price-caption" aria-live="polite"></figcaption></figure>
+      <p class="small" style="margin-top:.65rem">Precios inventados para ver el cálculo. La interpolación usa la siguiente foto como parte del simulador retrospectivo. Una observación que recibe el agente en el instante de decidir solo puede usar información disponible entonces.</p>
+    </article>
+    <article class="panel">
+      <h3>Del volumen acumulado al VWAP</h3>
+      <p><code>cumvol</code> incluye lo negociado antes del episodio. Resta acumulados consecutivos para obtener el volumen de cada intervalo y asigna a ese intervalo un precio aproximado.</p>
+      <div class="table-wrap"><table><thead><tr><th scope="col">Foto</th><th scope="col">Acumulado</th><th scope="col">Δ volumen</th><th scope="col">Precio asignado</th></tr></thead><tbody>
+        <tr><th scope="row">13:00:00</th><td class="num">1.000</td><td class="num">—</td><td class="num">—</td></tr>
+        <tr><th scope="row">13:00:05</th><td class="num">1.020</td><td class="num">20</td><td class="num">10,00 €</td></tr>
+        <tr><th scope="row">13:00:10</th><td class="num">1.100</td><td class="num">80</td><td class="num">10,10 €</td></tr>
+      </tbody></table></div>
+      <p class="formula">VWAP mercado = (20 × 10,00 + 80 × 10,10) / 100 = 10,08 €</p>
+      <p>El VWAP del agente usa sus precios de compra y sus títulos ejecutados. Con hijas de 1, equivale a la media de sus compras. En una compra, <code>(VWAP agente − VWAP mercado) / VWAP mercado × 10.000</code> da el coste relativo en puntos básicos. Positivo significa que pagaste más.</p>
+      <p class="small" style="margin-top:.65rem">El VWAP de mercado ayuda a medir calidad de precio. Para verificar el ritmo TWAP, compara la ejecución acumulada con la diagonal temporal, aunque el volumen de mercado se concentre en unos pocos intervalos.</p>
+    </article>
+  </div>
+</section>
+
+<section id="repaso" aria-labelledby="repaso-title">
+  <header class="section-head"><div><span class="tag">06 / Antes de empezar</span><h2 id="repaso-title">Del gráfico al notebook</h2></div><p>Las simulaciones de esta guía ilustran mecanismos con datos de ejemplo. En la entrega, las trayectorias deben salir del agente ejecutado con los ficheros del taller.</p></header>
+  <div class="grid-2">
+    <article class="panel">
+      <h3>Qué comprobar en tus resultados</h3>
+      <ol class="checks">
+        <li>El flujo <code>reset → act → step → replay → learn</code> llega al final y registra por qué terminó cada episodio.</li>
+        <li>La política aprendida se acerca al TWAP determinista en varios días, horas, duraciones y tamaños de orden. Muestra acumulados, compras individuales y cantidad pendiente al cierre.</li>
+        <li>Los descensos de ε coinciden con mejoras según tu criterio. Guarda y dibuja la métrica que los activa.</li>
+        <li>Para el opcional, declara qué objetivo cambias y cómo medirás el resultado. Por ejemplo, dispersión de costes, porcentaje del plazo utilizado o estabilidad entre entrenamientos.</li>
+      </ol>
+    </article>
+    <article class="panel">
+      <h3>Compruébalo tú</h3>
+      <details><summary>Con 600 pasos y 60 títulos, ¿cuál es la cadencia media?</summary><p>Un título cada 10 pasos, es decir, cada 50 segundos. Hay 540 pasos que pueden quedar sin compra si se completa la orden.</p></details>
+      <details><summary>Quedan 40 % del tiempo y 55 % del volumen. ¿Cómo vas?</summary><p>Vas por detrás. Ya has consumido el 60 % del tiempo y solo has comprado el 45 % de la orden. La regla de referencia compra si queda capacidad.</p></details>
+      <details><summary>¿Qué ocurre si premias únicamente completar la orden?</summary><p>Una ejecución que completa en seguida y otra escalonada pueden recibir la misma señal terminal. Para aprender el ritmo hace falta distinguir sus trayectorias.</p></details>
+      <details><summary>¿Qué significa «terminar al 90 %»?</summary><p>En el enunciado escrito, significa completar toda la orden cuando se ha consumido aproximadamente el 90 % del plazo. Tus apuntes recogen también la idea distinta de acabar con un 80–95 % del volumen ejecutado. Cada objetivo exige definir explícitamente su métrica.</p></details>
+    </article>
+  </div>
+</section>
+</main>
+<footer class="shell"><p>Material de referencia · Apuntes de clase, <code>ejercicios_taller_rl.docx</code>, <code>workshop/execution_lab.ipynb</code>, <code>workshop/execution_lab-step_by_step.ipynb</code>, <code>src/agents/dqn.py</code> y <code>eda/01_EDA_datos.ipynb</code>.</p></footer>
+<noscript><p class="shell callout">Activa JavaScript para mover los controles y actualizar las figuras.</p></noscript>
+<script>
+'use strict';
+(() => {
+  const $ = id => document.getElementById(id);
+  const fmt = (value, digits = 0) => Number(value).toLocaleString('es-ES', {
+    minimumFractionDigits: digits, maximumFractionDigits: digits
+  });
+  const colors = { ink: '#142b32', muted: '#4f6367', grid: '#d5dfd9', teal: '#006c61', rust: '#a43d25', blue: '#39569a' };
+  const ns = 'http://www.w3.org/2000/svg';
+  function node(name, attributes, text) {
+    const el = document.createElementNS(ns, name);
+    Object.entries(attributes || {}).forEach(([key, value]) => el.setAttribute(key, value));
+    if (text !== undefined) el.textContent = text;
+    return el;
+  }
+  function chart(id, options) {
+    const svg = $(id);
+    const width = Math.max(240, svg.clientWidth);
+    const height = svg.clientHeight;
+    const left = 46, right = options.right || 20, top = 29, bottom = 39;
+    const plotWidth = width - left - right;
+    const plotHeight = height - top - bottom;
+    svg.replaceChildren();
+    svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+    svg.append(node('title', {}, options.title));
+    const x = value => left + value / options.xMax * plotWidth;
+    const y = value => top + (1 - value / options.yMax) * plotHeight;
+    function text(value, px, py, anchor = 'start', fill = colors.muted) {
+      svg.append(node('text', { x: px, y: py, 'text-anchor': anchor, fill, 'font-size': 12, 'font-family': 'system-ui, sans-serif' }, value));
+    }
+    function line(x1, y1, x2, y2, stroke = colors.grid, extra = {}) {
+      svg.append(node('line', { x1, y1, x2, y2, stroke, ...extra }));
+    }
+    for (const value of options.yTicks) {
+      line(left, y(value), width - right, y(value));
+      text(options.yFormat ? options.yFormat(value) : fmt(value), left - 7, y(value) + 4, 'end');
+    }
+    for (const value of options.xTicks) text(options.xFormat ? options.xFormat(value) : fmt(value), x(value), height - 19, 'middle');
+    line(left, top, left, height - bottom);
+    line(left, height - bottom, width - right, height - bottom);
+    text(options.yLabel, left, 14);
+    text(options.xLabel, width - right, height - 2, 'end');
+    return { svg, x, y, width, height, left, right, top, bottom, text, line };
+  }
+  function path(c, points, stroke, dash = '', stepped = false, width = 2.2) {
+    const d = points.map(([vx, vy], i) => {
+      if (i === 0) return `M${c.x(vx)},${c.y(vy)}`;
+      return stepped ? `H${c.x(vx)}V${c.y(vy)}` : `L${c.x(vx)},${c.y(vy)}`;
+    }).join('');
+    c.svg.append(node('path', { d, fill: 'none', stroke, 'stroke-width': width, 'stroke-dasharray': dash, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+  }
+  function dot(c, vx, vy, color, title, radius = 4) {
+    const mark = node('circle', { cx: c.x(vx), cy: c.y(vy), r: radius, fill: color });
+    if (title) mark.append(node('title', {}, title));
+    c.svg.append(mark);
+  }
+  const minutes = steps => {
+    const seconds = steps * 5;
+    return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')} min`;
+  };
+  let episode = null;
+  function buildEpisode(T, Q, policy) {
+    let executed = 0, rng = 23041, ended = false, end = T;
+    const actions = [], cumulative = [0];
+    for (let t = 0; t < T; t++) {
+      rng = (Math.imul(rng, 1664525) + 1013904223) >>> 0;
+      const draw = rng / 4294967296;
+      const rules = {
+        twap: executed * T <= t * Q,
+        front: true,
+        late: T - t <= Q - executed,
+        random: draw < Q / T,
+        sparse: t % 15 === 0
+      };
+      const a = !ended && rules[policy] ? 1 : 0;
+      executed += a;
+      actions.push(a);
+      cumulative.push(executed);
+      if (!ended && executed === Q) { ended = true; end = t + 1; }
+    }
+    const mae = cumulative.slice(1).reduce((sum, e, i) => sum + Math.abs(e - Q * (i + 1) / T), 0) / T;
+    return { T, Q, actions, cumulative, executed, end, mae };
+  }
+  function drawTWAP() {
+    const { T, Q, actions, cumulative } = episode;
+    const k = Number($('at-step').value) - 1;
+    const ticks = [0, Math.round(T / 2), T];
+    const yTicks = Array.from(new Set([0, Math.round(Q / 2), Q]));
+    const c = chart('twap-chart', { title: `En ${T} pasos se ejecutan ${episode.executed} de ${Q} títulos. Paso inspeccionado ${k + 1}.`, xMax: T, yMax: Q * 1.03, xTicks: ticks, yTicks, yLabel: 'Títulos acumulados', xLabel: 'Pasos de 5 s' });
+    path(c, [[0, 0], [T, Q]], colors.muted, '6 5');
+    actions.forEach((a, t) => {
+      if (a) c.line(c.x(t + 1), c.y(0), c.x(t + 1), c.y(0) - 9, colors.teal, { 'stroke-width': 1.7 });
+    });
+    path(c, cumulative.map((e, t) => [t, e]), colors.teal, '', true);
+    c.line(c.x(k), c.top, c.x(k), c.y(0), colors.blue, { 'stroke-dasharray': '3 4' });
+    dot(c, k, cumulative[k], colors.blue, `${cumulative[k]} títulos antes de la decisión ${k + 1}`, 4.5);
+  }
+  function updateTWAP() {
+    const T = Number($('steps').value);
+    const ratio = Number($('ratio').value) / 100;
+    const Q = Math.max(1, Math.min(T, Math.round(T * ratio)));
+    episode = buildEpisode(T, Q, $('policy').value);
+    $('steps-out').textContent = `${T} · ${minutes(T)}`;
+    $('ratio-out').textContent = `${fmt(100 * ratio, 1)} % → ${Q} títulos`;
+    $('completed').textContent = `${episode.executed} / ${Q} títulos`;
+    $('end-step').textContent = `${episode.end} / ${T} pasos`;
+    $('mae').textContent = `${fmt(episode.mae, 2)} títulos`;
+    $('at-step').max = episode.end;
+    $('at-step').value = Math.min(Number($('at-step').value), episode.end);
+    const outside = T < 400 || T > 600 || ratio < .075 || ratio > .125;
+    $('cadence').textContent = `Q/T = ${fmt(100 * Q / T, 1)} %. Cadencia media de ${fmt(T / Q, 1)} pasos por título (${fmt(5 * T / Q, 1)} s). ${T - Q} pasos disponibles sin compra. ${outside ? 'Este ejemplo amplía los rangos para explorar la mecánica.' : 'Dentro de los rangos de la plantilla.'}`;
+    updateDecision();
+  }
+  function updateDecision() {
+    const { T, Q, cumulative } = episode;
+    const k = Number($('at-step').value) - 1;
+    const e = cumulative[k];
+    const remainingTime = (T - k) / T;
+    const remainingVolume = (Q - e) / Q;
+    const reference = e * T <= k * Q ? 1 : 0;
+    const position = e * T === k * Q ? 'en el plan' : reference ? 'por detrás' : 'por delante';
+    $('at-step-out').textContent = `${k + 1} de ${episode.end}`;
+    $('step-status').textContent = `t = ${k} pasos transcurridos · e = ${e} títulos comprados. Estado s = [tiempo restante, volumen restante] = [${fmt(remainingTime * 100, 1)} %, ${fmt(remainingVolume * 100, 1)} %]. Vas ${position}.`;
+    const mode = $('reward').value;
+    const penalty = Number($('lambda').value);
+    $('lambda-out').textContent = fmt(penalty, 2);
+    const formulas = {
+      rule: 'r = +1 si a coincide con la regla TWAP, −1 en otro caso',
+      track: 'r = −|e′ − Q · (t + 1) / T|',
+      finish: 'r = 0 durante el episodio'
+    };
+    $('reward-formula').textContent = `${formulas[mode]}. Al terminar, añade −λ · (Q − e′).`;
+    const values = [0, 1].map(a => {
+      const next = e + a;
+      const done = k + 1 === T || next === Q;
+      const base = mode === 'rule' ? (a === reference ? 1 : -1) : mode === 'track' ? -Math.abs(next - Q * (k + 1) / T) : 0;
+      return { a, next, done, reward: base - (done ? penalty * (Q - next) : 0) };
+    });
+    const best = Math.max(...values.map(v => v.reward));
+    $('reward-rows').replaceChildren();
+    values.forEach(v => {
+      const tr = document.createElement('tr');
+      if (v.reward === best) tr.className = 'chosen';
+      [v.a ? 'Comprar 1 título' : 'Esperar', `${v.next} / ${Q}${v.done ? ' · final' : ''}`, fmt(v.reward, 3)].forEach((text, i) => {
+        const cell = document.createElement(i === 0 ? 'th' : 'td');
+        if (i === 0) cell.scope = 'row';
+        if (i === 2) cell.className = 'num';
+        cell.textContent = text;
+        tr.append(cell);
+      });
+      $('reward-rows').append(tr);
+    });
+    const capacity = Q - e > T - k ? ' A este ritmo ya quedan más títulos que oportunidades disponibles.' : '';
+    const explanations = {
+      rule: `La regla de referencia ${reference ? 'compra' : 'espera'} aquí. Esta recompensa proporciona una etiqueta explícita en cada estado.`,
+      track: 'La distancia se mide después de actuar, en títulos. Puede preferir un paso distinto a la regla por el redondeo de la diagonal. λ se calibra junto con la escala de estas penalizaciones.',
+      finish: 'La señal terminal distingue lo pendiente. Por sí sola ofrece poca información sobre cómo repartir las compras durante el plazo.'
+    };
+    $('reward-insight').textContent = `${explanations[mode]}${capacity} La fila sombreada tiene la mayor recompensa inmediata.`;
+    drawTWAP();
+  }
+  function updateEpsilon() {
+    const threshold = Number($('threshold').value), floor = Number($('eps-floor').value);
+    const scenario = $('progress').value;
+    $('threshold-out').textContent = `${threshold} puntos`;
+    $('eps-floor-out').textContent = fmt(floor, 2);
+    const scores = Array.from({ length: 31 }, (_, i) => {
+      if (scenario === 'steady') return 15 + 2.25 * i + 1.7 * Math.sin(i * .8);
+      if (scenario === 'stall') return 15 + 3.5 * Math.min(i, 9) + 1.5 * Math.sin(i * .9);
+      return 35 + 3 * Math.sin(i * .7);
+    });
+    let epsilon = .9, milestone = scores[0], confirmed = 0, reductions = 0;
+    const adapted = [], calendar = [], events = [];
+    scores.forEach((score, i) => {
+      confirmed = score >= milestone + threshold ? confirmed + 1 : 0;
+      if (confirmed === 2) {
+        const next = Math.max(floor, epsilon * .8);
+        if (next < epsilon) { reductions++; events.push(i); }
+        epsilon = next;
+        milestone = score;
+        confirmed = 0;
+      }
+      adapted.push([i, epsilon * 100]);
+      calendar.push([i, Math.max(floor, .9 - i * .025) * 100]);
+    });
+    const c = chart('epsilon-chart', { title: 'Comparación ilustrativa de exploración por calendario y por progreso medido', xMax: 30, yMax: 100, xTicks: [0, 10, 20, 30], yTicks: [0, 50, 100], xLabel: 'Evaluaciones', yLabel: 'Puntuación (0–100)', right: 44 });
+    [0, .5, 1].forEach(v => c.text(fmt(v, 1), c.width - 5, c.y(v * 100) + 4, 'end'));
+    c.text('ε', c.width - 6, 14, 'end');
+    path(c, scores.map((v, i) => [i, v]), colors.blue);
+    path(c, calendar, colors.rust, '3 5');
+    path(c, adapted, colors.teal, '', true, 2.8);
+    events.forEach(i => dot(c, i, adapted[i][1], colors.teal, `Descenso en la evaluación ${i}`, 3.5));
+    $('eps-caption').textContent = `${reductions} descensos por progreso. ε adaptativo final = ${fmt(epsilon, 2)}. Tras dos evaluaciones que superan el hito en al menos ${threshold} puntos, ε se multiplica por 0,8 y se actualiza el hito. El recorte por calendario avanza aunque la puntuación se estanque.`;
+  }
+  function updateGamma() {
+    const gamma = Number($('gamma').value);
+    $('gamma-out').textContent = fmt(gamma, 3);
+    const c = chart('gamma-chart', { title: `Con gamma ${gamma}, el peso a 500 pasos es ${gamma ** 500}`, xMax: 600, yMax: 1, xTicks: [0, 300, 600], yTicks: [0, .5, 1], yFormat: v => fmt(v, 1), xLabel: 'Distancia en pasos', yLabel: 'Peso γ elevado a k' });
+    path(c, Array.from({ length: 121 }, (_, i) => [i * 5, gamma ** (i * 5)]), colors.teal);
+    dot(c, 500, gamma ** 500, colors.teal, `A 500 pasos conserva ${fmt(100 * gamma ** 500, 2)} %`);
+    $('gamma-readout').textContent = `γ⁵⁰⁰ = ${fmt(gamma ** 500, 4)} → ${fmt(100 * gamma ** 500, 2)} % del peso original.`;
+  }
+  function updateAlpha() {
+    const alpha = Number($('alpha').value), old = .2, target = 1.2;
+    const updated = old + alpha * (target - old);
+    $('alpha-out').textContent = fmt(alpha, 2);
+    const c = chart('alpha-chart', { title: `Q anterior 0,2, objetivo 1,2 y Q nuevo ${updated}`, xMax: 1.4, yMax: 1, xTicks: [0, .7, 1.4], xFormat: v => fmt(v, 1), yTicks: [], xLabel: 'Valor de Q', yLabel: 'Una actualización tabular' });
+    const y = c.y(.51);
+    c.line(c.x(old), y, c.x(target), y, colors.grid, { 'stroke-width': 4 });
+    c.line(c.x(old), y, c.x(updated), y, colors.teal, { 'stroke-width': 5 });
+    dot(c, old, .51, colors.muted, 'Valor anterior');
+    dot(c, target, .51, colors.rust, 'Objetivo');
+    dot(c, updated, .51, colors.teal, 'Valor actualizado', 6);
+    c.text('Anterior 0,2', c.x(old), y - 20, 'start');
+    c.text('Objetivo 1,2', c.x(target), y - (c.width < 320 ? 39 : 20), 'end');
+    c.text(`Nuevo ${fmt(updated, 2)}`, c.x(updated), y + 29, updated > .9 ? 'end' : 'start', colors.ink);
+    $('alpha-readout').textContent = `Q nuevo = 0,2 + ${fmt(alpha, 2)} × (1,2 − 0,2) = ${fmt(updated, 2)}.`;
+  }
+  function updatePrice() {
+    const latency = Number($('latency').value), isAsk = $('price-series').value === 'ask';
+    const from = isAsk ? 10.02 : 10.01, to = isAsk ? 10.06 : 10.05;
+    const interpolated = from + latency / 5 * (to - from);
+    $('latency-out').textContent = `${fmt(latency, 1)} s`;
+    const offset = 9.99;
+    const c = chart('price-chart', { title: `Estimación por ${isAsk ? 'ask' : 'mid'} con latencia ${latency} segundos: ${fmt(interpolated, 3)} euros`, xMax: 5, yMax: .08, xTicks: [0, 2.5, 5], yTicks: [.01, .05, .08], yFormat: v => fmt(v + offset, 2), xFormat: v => fmt(v, v % 1 ? 1 : 0), xLabel: 'Segundos entre fotos', yLabel: 'Precio (€)' });
+    path(c, [[0, 10.02 - offset], [5, 10.06 - offset]], colors.teal);
+    path(c, [[0, 10 - offset], [5, 10.04 - offset]], colors.muted, '5 4');
+    if (!isAsk) path(c, [[0, .02], [5, .06]], colors.blue, '2 4');
+    c.text('ask', c.x(5) - 4, c.y(10.06 - offset) - 9, 'end', colors.ink);
+    c.text('bid', c.x(5) - 4, c.y(10.04 - offset) + 17, 'end', colors.ink);
+    c.line(c.x(latency), c.y(0), c.x(latency), c.y(interpolated - offset), colors.rust, { 'stroke-dasharray': '3 4' });
+    [0, 5].forEach((t, i) => {
+      dot(c, t, (i ? 10.06 : 10.02) - offset, colors.teal);
+      dot(c, t, (i ? 10.04 : 10) - offset, colors.muted);
+    });
+    dot(c, latency, interpolated - offset, colors.rust, `${fmt(interpolated, 3)} €`, 5);
+    $('price-caption').textContent = `p estimado = (1 − ${fmt(latency / 5, 2)}) × ${fmt(from, 2)} + ${fmt(latency / 5, 2)} × ${fmt(to, 2)} = ${fmt(interpolated, 3)} €. ${isAsk ? 'Una compra agresiva de la plantilla toma el ask de la foto. La interpolación permite estudiar una latencia supuesta.' : 'El mid es (bid + ask) / 2. A 2,5 s, la interpolación equivale a promediar los mids de las dos fotos, una aproximación al precio medio del intervalo.'}`;
+  }
+  const flowText = [
+    ['Define T y Q.', 'La plantilla sortea entre 400 y 600 pasos y una fracción cercana al 7,5–12,5 %. El producto, pasado a entero, fija los títulos de la orden madre.'],
+    ['reset() prepara la partida.', 'Elige un día y un inicio que permitan el lookback y el episodio. Reinicia históricos, precalcula referencias y devuelve el estado inicial [tiempo pendiente, volumen pendiente].'],
+    ['act(s) elige comprar o esperar.', 'Durante el entrenamiento, con probabilidad ε usa la distribución de exploración. En la otra rama elige la acción con mayor Q. En evaluación se usa la política sin exploración.'],
+    ['step(a) modifica el entorno.', 'Aplica la acción, registra precio y volumen, calcula recompensa y avanza un paso. Finaliza al completar la orden o agotar el tiempo. Devuelve estado siguiente, recompensa, done e info.'],
+    ['El entrenamiento consume experiencias.', 'Guarda la transición en replay. Cuando toca, muestrea un mini-batch y actualiza la red principal. Copia sus pesos a la red objetivo con otra frecuencia. Si done es verdadero, empieza otro episodio con reset().']
+  ];
+  document.querySelectorAll('[data-flow]').forEach(button => button.addEventListener('click', () => {
+    document.querySelectorAll('[data-flow]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+    const [title, content] = flowText[Number(button.dataset.flow)];
+    $('flow-text').replaceChildren();
+    const strong = document.createElement('strong'); strong.textContent = title;
+    $('flow-text').append(strong, document.createTextNode(` ${content}`));
+  }));
+  document.querySelectorAll('[data-preset]').forEach(button => button.addEventListener('click', () => {
+    const [steps, ratio] = button.dataset.preset.split(',');
+    $('steps').value = steps; $('ratio').value = ratio;
+    updateTWAP();
+  }));
+  function bind(ids, handler) { ids.forEach(id => $(id).addEventListener('input', handler)); }
+  bind(['steps', 'ratio', 'policy'], updateTWAP);
+  bind(['at-step', 'reward', 'lambda'], updateDecision);
+  bind(['progress', 'threshold', 'eps-floor'], updateEpsilon);
+  bind(['gamma'], updateGamma);
+  bind(['alpha'], updateAlpha);
+  bind(['price-series', 'latency'], updatePrice);
+  function renderAll() { updateTWAP(); updateEpsilon(); updateGamma(); updateAlpha(); updatePrice(); }
+  let resizeFrame;
+  window.addEventListener('resize', () => {
+    cancelAnimationFrame(resizeFrame);
+    resizeFrame = requestAnimationFrame(renderAll);
+  });
+  renderAll();
+})();
+</script>
+</body>
+</html>
