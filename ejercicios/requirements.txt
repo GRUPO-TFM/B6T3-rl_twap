@@ -1,0 +1,2 @@
+-r ../eda/requirements.txt
+tensorflow>=2.16
