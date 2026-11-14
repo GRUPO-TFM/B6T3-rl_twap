@@ -74,14 +74,35 @@ def stability(workers: int, out: Path):
     print(df[["nepisodes", "seed", "val_return", "val_completed_pct", "val_pct_time_used"]].round(3).to_string())
 
 
+NEURONS = [4, 8, 16, 32, 64]
+
+
+def neurons(workers: int, out: Path):
+    """Tamaño de la red con la mejor configuración: 4–64 neuronas × 3 semillas.
+
+    Con solo 2 variables de estado, ¿hace falta una red de 64 neuronas por capa?
+    """
+    from src.training.ej1 import run_config
+    cfgs = [{**FIXED, **BEST, "hidden_neurons": h, "seed": s} for h in NEURONS for s in (0, 1, 2)]
+    with ProcessPoolExecutor(max_workers=min(workers, len(cfgs))) as ex:
+        res = list(ex.map(run_config, cfgs))
+    pd.DataFrame([r["summary"] for r in res]).to_csv(out / "ej1_neuronas.csv", index=False)
+    pd.concat([r["history"] for r in res]).to_csv(out / "ej1_neuronas_histories.csv.gz", index=False)
+    df = pd.DataFrame([r["summary"] for r in res])
+    print(df[["hidden_neurons", "seed", "val_return", "val_completed_pct", "val_pct_time_used"]].round(3).to_string())
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 4))
     ap.add_argument("--out", type=Path, default=ROOT / "ejercicios" / "resultados")
     ap.add_argument("--stability", action="store_true", help="solo la prueba de estabilidad de la mejor configuración")
+    ap.add_argument("--neurons", action="store_true", help="solo la prueba de tamaño de red (4–64 neuronas)")
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
     if a.stability:
         stability(a.workers, a.out)
+    elif a.neurons:
+        neurons(a.workers, a.out)
     else:
         main(a.workers, a.out)
