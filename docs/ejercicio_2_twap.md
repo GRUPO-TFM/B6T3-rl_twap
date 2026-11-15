@@ -15,6 +15,8 @@ El curso reserva 10–15 minutos para la exposición de todo el grupo, sin diapo
 
 El desarrollo del ejercicio 1 aporta la referencia técnica y los pesos del agente anterior. El cuaderno del taller muestra el flujo paso a paso y contiene un apéndice con la comparación contra TWAP. El ejercicio 2 tiene su propio notebook e importa del código compartido el entorno, el DDQN y el bucle de entrenamiento. [Desarrollo del ejercicio 1](../ejercicios/ej1_entorno_rl.ipynb) · [Notebook del taller](../workshop/execution_lab.ipynb)
 
+La guía del ejercicio 1 recorre las salidas del taller y distingue la demostración básica del modelo guardado que usamos como referencia aquí. [Guía del ejercicio 1](ejercicio_1_entorno_rl.md)
+
 | Decisión | Justificación |
 | --- | --- |
 | Repsol, instantáneas de cinco segundos y compras agresivas de un título | Es el mismo simulador del ejercicio 1. Con impacto y costes nulos, la decisión relevante para replicar TWAP es cuándo comprar. |
