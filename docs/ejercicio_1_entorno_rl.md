@@ -1,6 +1,6 @@
 # Ejercicio 1 · Entrenar y ejecutar un agente de RL
 
-El ejercicio consiste en completar el entorno del taller, entrenar un Double DQN y comprobar que puede ejecutar una orden. La demostración del taller enfrenta al DDQN básico y al TWAP en una misma orden de **57 títulos**. Ambos la completan, pero el DDQN compra en los primeros 57 pasos y el TWAP reparte las compras hasta el paso 455. Esa diferencia de ritmo da pie al ejercicio 2. [Notebook del taller](../workshop/execution_lab.ipynb)
+El ejercicio consiste en completar el entorno del taller, entrenar un Double DQN y comprobar que puede ejecutar una orden. La demostración del taller enfrenta al DDQN básico y al TWAP en una misma orden de **57 títulos**. Ambos la completan, pero el DDQN compra en los primeros 57 pasos y el TWAP reparte las compras hasta el paso 455. Esa diferencia de ritmo da pie al ejercicio 2. [Notebook principal](../ejercicios/ej1_execution_lab.ipynb)
 
 ## Guion para la exposición · unos 3 minutos
 
@@ -13,7 +13,7 @@ El guion deja el apéndice y el desarrollo técnico a mano para preguntas. La ex
 
 ## Qué abrir y cómo leerlo
 
-| Salida del notebook del taller | Qué comprobar al estudiarla |
+| Salida del notebook principal | Qué comprobar al estudiarla |
 | --- | --- |
 | **Datos y bloques 1–3:** tablas de sesiones, ventana y observación | Repsol se separa por fechas en 60 días de entrenamiento, 30 de validación y 30 de test. La orden dura de 400 a 600 pasos y su volumen se obtiene de una proporción entre 7,5 % y 12,5 % del plazo, truncada a títulos enteros. Las 60 observaciones previas reservadas como historial quedan fuera del plazo de ejecución. |
 | **Bloques 4–9:** VWAP, recompensa y acciones | En el ejemplo de mercado, 4 títulos a 100 € y 6 a 102 € dan un VWAP de 101,20 €. Los intervalos sin volumen no alteran la media. Esperar aporta cero recompensa y mantiene el VWAP propio. Comprar incrementa el volumen en un título y actualiza el VWAP propio. |
@@ -22,7 +22,9 @@ El guion deja el apéndice y el desarrollo técnico a mano para preguntas. La ex
 | **«Plot Results»** | La tabla y el gráfico de volumen acumulado muestran cuánto, cuándo y a qué precio compra cada política en la misma orden. Abre primero el gráfico de volumen para explicar el ritmo y después la tabla para comentar el precio. |
 | **«Mejoras y experimentos de la PR #1»** | Sigue el efecto del filtro de bloques, la penalización por incumplimiento y la exploración adaptativa. Las tablas de rejilla, duración y neuronas son material de apoyo para explicar cómo se entrenó el modelo guardado. |
 
-La exposición sigue [execution_lab.ipynb](../workshop/execution_lab.ipynb). Para profundizar, [ej1_entorno_rl.ipynb](../ejercicios/ej1_entorno_rl.ipynb) desarrolla los experimentos con más detalle, incluidas las curvas del entrenamiento final, la comparación emparejada por partición y el mapa de la política.
+La exposición sigue [ej1_execution_lab.ipynb](../ejercicios/ej1_execution_lab.ipynb), el taller resuelto paso a paso. Para profundizar, [ej1_desarrollo_tecnico.ipynb](../ejercicios/ej1_desarrollo_tecnico.ipynb) desarrolla los experimentos con más detalle, incluidas las curvas del entrenamiento final, la comparación emparejada por partición y el mapa de la política.
+
+La plantilla sin resolver del profesor sigue en [workshop/execution_lab.ipynb](../workshop/execution_lab.ipynb). El ejercicio 2 hereda de los módulos de `src/` que escribe el desarrollo técnico; el [README](../README.md#de-qué-parte-el-ejercicio-2) explica la relación.
 
 ## Entorno, recompensa y aprendizaje
 
@@ -76,11 +78,11 @@ El código reutilizable está en [el entorno](../src/envs/best_execution_env.py)
 
 ## Reproducir las salidas
 
-Los notebooks ya contienen las salidas. Para regenerarlas, instala los requisitos desde la raíz del repositorio y ejecuta el notebook del taller en el entorno seleccionado.
+Los notebooks ya contienen las salidas. Para regenerarlas, instala los requisitos desde la raíz del repositorio y ejecuta el notebook principal en el entorno seleccionado.
 
 ```bash
 python -m pip install -r ejercicios/requirements.txt
-python -m nbconvert --to notebook --execute --to notebook --output execution_lab_estudio.ipynb workshop/execution_lab.ipynb
+python -m nbconvert --to notebook --execute --to notebook --output ej1_execution_lab_estudio.ipynb ejercicios/ej1_execution_lab.ipynb
 ```
 
-El comando escribe una copia para el estudio junto al notebook del taller. Para revisar el entrenamiento final y las pruebas del apéndice, abre el [desarrollo técnico](../ejercicios/ej1_entorno_rl.ipynb). Los CSV de rejilla, estabilidad y tamaños de red y los pesos del modelo guardado están en [resultados](../ejercicios/resultados/).
+El comando escribe una copia para el estudio junto al notebook principal. Para revisar el entrenamiento final y las pruebas del apéndice, abre el [desarrollo técnico](../ejercicios/ej1_desarrollo_tecnico.ipynb). Los CSV de rejilla, estabilidad y tamaños de red y los pesos del modelo guardado están en [resultados](../ejercicios/resultados/).

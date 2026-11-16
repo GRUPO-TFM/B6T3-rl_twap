@@ -11,6 +11,12 @@ El agente principal usa el Double DQN del ejercicio 1 con una recompensa que pen
 
 El profesor pide explicar las decisiones, justificar los hiperparámetros y enseñar el comportamiento de la política. El notebook contiene los detalles de cada ensayo para responder preguntas. [Enunciado](../ejercicios_taller_rl.docx) · [Consejos del profesor](consejos_practica_rl_ejecucion.md)
 
+## De qué ejercicio 1 parte
+
+El ejercicio 1 tiene dos notebooks: el principal, [ej1_execution_lab.ipynb](../ejercicios/ej1_execution_lab.ipynb), que resuelve el taller paso a paso, y el [desarrollo técnico](../ejercicios/ej1_desarrollo_tecnico.ipynb). El ejercicio 2 hereda de los módulos de `src/` del desarrollo técnico: `TwapEnv` extiende `BestExecutionEnv` (VWAP sin bloques y exploración adaptativa), `TwapDDQNAgent` extiende `FastDDQNAgent` y los bucles salen de `src/training/ej1.py`. El notebook principal adopta esos mismos módulos como versión mejorada en su sección final, así que la base es la misma.
+
+Cuando el notebook del ejercicio 2 compara con «el agente del ejercicio 1» (secciones 8.1 y 8.6), usa los pesos `ej1_ddqn.weights.h5` del agente ajustado del desarrollo técnico (γ = 0,999), que **espera y compra al final**. El DDQN básico de la primera pasada del notebook principal hace lo contrario y compra al principio. Al presentar el puente entre los dos ejercicios, conviene decir de cuál se habla: los dos fallan en lo mismo, no reparten la orden.
+
 ## Estado, acciones y recompensa principal
 
 | Decisión | Motivo |
