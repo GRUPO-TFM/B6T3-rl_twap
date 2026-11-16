@@ -1,0 +1,18 @@
+{
+  "alpha": 0.001,
+  "hidden_neurons": 64,
+  "batch_size": 32,
+  "learn_after": 8,
+  "update_target_after": 80,
+  "min_epsilon": 0.05,
+  "episodes": 72,
+  "config": "γ=0,90, buffer 24k",
+  "gamma": 0.9,
+  "buffer_size": 24000,
+  "seed": 84,
+  "checkpoint": 48,
+  "tracking_mae_pct": 0.5956921816313866,
+  "mean_fill_pct": 100.0,
+  "complete_pct": 100.0,
+  "score": 0.5956921816313866
+}
