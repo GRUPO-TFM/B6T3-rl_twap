@@ -5,23 +5,49 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Guía visual interactiva para entender el taller de ejecución de órdenes con aprendizaje por refuerzo.">
 <title>El ritmo de una orden · Guía visual RL / TWAP</title>
+<script id="theme-start">
+  try {
+    const theme = localStorage.getItem('rl-twap-theme');
+    if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+  } catch {}
+</script>
 <style>
   :root {
     color-scheme: light;
     --paper: #f5f4ee; --card: #fffefa; --ink: #142b32; --muted: #4f6367;
     --line: #d5dfd9; --navy: #102b32; --teal: #006c61; --mint: #bff2db;
     --rust: #a43d25; --blue: #39569a; --wash: #eaf4ed; --amber: #fcf0d8;
+    --control-line: #b9c9c3; --neutral-fill: #e5e9e4; --episode-fill: #bff2db;
+    --episode-text: #114939; --focus: #267aab; --scrim: #08101ac4;
     --mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --paper: #10191b; --card: #172427; --ink: #e7f3ed; --muted: #b0c6c1;
+    --line: #395054; --navy: #0b1e24; --teal: #7ee2c5;
+    --rust: #ffa48a; --blue: #a9beff; --wash: #203b37; --amber: #3d2c22;
+    --control-line: #597271; --neutral-fill: #283a3d; --episode-fill: #234c42;
+    --episode-text: #c2f4df; --focus: #9bd1ff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) {
+      color-scheme: dark;
+      --paper: #10191b; --card: #172427; --ink: #e7f3ed; --muted: #b0c6c1;
+      --line: #395054; --navy: #0b1e24; --teal: #7ee2c5;
+      --rust: #ffa48a; --blue: #a9beff; --wash: #203b37; --amber: #3d2c22;
+      --control-line: #597271; --neutral-fill: #283a3d; --episode-fill: #234c42;
+      --episode-text: #c2f4df; --focus: #9bd1ff;
+    }
   }
   *, *::before, *::after { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 system-ui, sans-serif; }
   a { color: var(--teal); text-underline-offset: .2em; }
   button, input, select { font: inherit; accent-color: var(--teal); }
-  button, select { min-height: 42px; color: var(--ink); background: var(--card); border: 1px solid #b9c9c3; border-radius: 9px; padding: .42rem .7rem; }
+  button, select { min-height: 42px; color: var(--ink); background: var(--card); border: 1px solid var(--control-line); border-radius: 9px; padding: .42rem .7rem; }
   button, summary, select { cursor: pointer; }
   button:hover, button[aria-pressed="true"] { background: var(--wash); border-color: var(--teal); }
-  :focus-visible { outline: 3px solid #267aab; outline-offset: 4px; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
   input[type="range"] { display: block; width: 100%; margin: .2rem 0 0; min-height: 28px; }
   label { display: block; font-weight: 660; }
   output { font: 600 .88rem var(--mono); white-space: nowrap; color: var(--teal); }
@@ -39,7 +65,9 @@
   .skip { position: absolute; left: 1rem; top: .5rem; background: var(--card); padding: .5rem; z-index: 9; transform: translateY(-180%); }
   .skip:focus { transform: none; }
   .hero { background: var(--navy); color: #f7fcf5; padding: 2rem 0 3.1rem; }
-  .mast { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .6rem 1rem; padding-bottom: 1rem; border-bottom: 1px solid #49636a; }
+  .mast { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem; padding-bottom: 1rem; border-bottom: 1px solid #49636a; }
+  .theme-control { display: flex; gap: .45rem; align-items: center; font-size: .86rem; }
+  .theme-control select { color: #e4f4ef; background: #19363e; border-color: #597271; color-scheme: dark; }
   .tag { font: 650 .75rem/1.4 var(--mono); letter-spacing: .13em; text-transform: uppercase; }
   .hero .tag { color: var(--mint); }
   .hero-body { padding-top: 2.65rem; display: grid; grid-template-columns: 1.1fr .9fr; align-items: center; gap: clamp(1.5rem, 5vw, 4.5rem); }
@@ -54,7 +82,6 @@
   .jump a:hover { text-decoration: underline; }
   main > section { padding: clamp(2.5rem, 6vw, 4.8rem) 0; border-bottom: 1px solid var(--line); scroll-margin-top: 5rem; }
   .section-head { display: grid; grid-template-columns: 1.1fr .9fr; gap: 1.15rem 2rem; align-items: end; margin-bottom: 1.55rem; }
-  .section-head .tag { display: block; color: var(--teal); margin-bottom: .35rem; }
   .section-head p { max-width: 56ch; color: var(--muted); }
   .panel { min-width: 0; background: var(--card); padding: clamp(.85rem, 2.4vw, 1.5rem); border: 1px solid var(--line); border-radius: 15px; }
   .panel > h3 { margin-bottom: .65rem; }
@@ -81,8 +108,8 @@
   .flow-buttons button { flex: 1 1 105px; }
   .flow-text { min-height: 5.1rem; margin-top: .7rem; padding: .75rem .85rem; background: var(--wash); border-radius: 9px; }
   .timeline { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr); margin: .9rem 0 .45rem; }
-  .timeline > div { background: #e5e9e4; border-right: 2px solid var(--card); padding: .5rem .42rem; font: 650 .76rem/1.4 var(--mono); overflow-wrap: anywhere; }
-  .timeline > div:nth-child(2) { background: var(--mint); color: #114939; }
+  .timeline > div { background: var(--neutral-fill); border-right: 2px solid var(--card); padding: .5rem .42rem; font: 650 .76rem/1.4 var(--mono); overflow-wrap: anywhere; }
+  .timeline > div:nth-child(2) { background: var(--episode-fill); color: var(--episode-text); }
   .timeline > div:first-child { border-radius: 7px 0 0 7px; }
   .timeline > div:last-child { border-radius: 0 7px 7px 0; border: 0; }
   .lab { display: grid; grid-template-columns: minmax(235px, .74fr) minmax(0, 1.75fr); gap: 1.15rem; }
@@ -115,6 +142,30 @@
   details p { margin-top: .45rem; }
   .checks { padding-left: 1.2rem; margin: .3rem 0 0; }
   .checks li + li { margin-top: .5rem; }
+  .term { min-height: 0; border: 0; border-radius: 3px; padding: 0 .085em; color: var(--teal); background: transparent; font: inherit; font-weight: 700; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: .22em; }
+  .term:hover { background: var(--wash); text-decoration-style: solid; }
+  dialog { width: min(560px, calc(100% - 30px)); max-height: 85dvh; overflow: auto; border: 1px solid var(--line); border-radius: 15px; padding: clamp(1rem, 4vw, 1.75rem); color: var(--ink); background: var(--card); box-shadow: 0 18px 60px var(--scrim); }
+  dialog::backdrop { background: var(--scrim); }
+  .dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .75rem; }
+  .dialog-head h2 { font-size: clamp(1.65rem, 5vw, 2.35rem); }
+  .dialog-body { overflow-wrap: anywhere; }
+  .markov-cases { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; margin: .7rem 0; }
+  .markov-cases > div { min-width: 0; background: var(--wash); padding: .6rem .7rem; border-radius: 8px; }
+  .markov-cases strong { display: block; font-size: .88rem; }
+  .markov-cases p { margin-top: .25rem; }
+  .key.dashed { border-top-style: dashed; }
+  .buffer-track { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .3rem; margin: .55rem 0; }
+  .buffer-track span { text-align: center; background: var(--neutral-fill); border-radius: 4px; padding: .32rem .15rem; font: 600 .85rem var(--mono); }
+  .buffer-track .picked { background: var(--episode-fill); color: var(--episode-text); box-shadow: inset 0 -3px var(--teal); }
+  .note-source { margin-top: .55rem; color: var(--muted); font-size: .84rem; }
+  .notebook-figure { margin-block: .75rem 1rem; }
+  .notebook-section figure img { display: block; width: 100%; height: auto; border-radius: 8px; background: white; }
+  .notebook-section figure a { display: block; border: 1px solid var(--line); border-radius: 9px; }
+  .notebook-section figure a:hover { border-color: var(--teal); }
+  .notebook-section details > .stack { margin-top: .8rem; }
+  .notebook-output { margin-top: .65rem; max-height: 29rem; overflow: auto; padding: .8rem; background: var(--wash); border-radius: 8px; font: .8rem/1.5 var(--mono); }
+  .notebook-output pre { margin: 0; width: max-content; min-width: 100%; font: inherit; }
+  #gamma, #alpha { scroll-margin-top: 6rem; }
   footer { padding: 1.75rem 0 2.4rem; font-size: .85rem; color: var(--muted); }
   footer p { overflow-wrap: anywhere; }
   .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
@@ -141,12 +192,13 @@
 <a class="skip" href="#contenido">Saltar al contenido</a>
 <header class="hero">
   <div class="shell">
-    <div class="mast"><span class="tag">MIAX / Taller de ejecución</span><span class="tag">Cuaderno visual · RL / TWAP</span></div>
+    <div class="mast"><span class="tag">MIAX / Taller de ejecución</span><div class="theme-control"><label for="theme">Tema</label><select id="theme"><option value="system">Del sistema</option><option value="light">Claro</option><option value="dark">Oscuro</option></select></div></div>
     <div class="hero-body">
       <div>
         <div class="tag">Una decisión cada cinco segundos</div>
         <h1>El ritmo de<br>una orden</h1>
         <p>Imagina una compra de 50 títulos repartida en 500 oportunidades. Cada vez decides si compras un título o esperas. Recorre el episodio, cambia el objetivo y mira qué tendría que aprender el agente.</p>
+        <p class="small">Pulsa los <strong>conceptos subrayados</strong> para ver su definición y un ejemplo del taller.</p>
       </div>
       <figure>
         <svg viewBox="0 0 460 234" role="img" aria-labelledby="hero-chart-title">
@@ -163,28 +215,756 @@
   </div>
 </header>
 <nav class="jump" aria-label="Índice de la guía"><div class="shell">
-  <a href="#mapa">01 Entrega</a><a href="#entorno">02 Entorno</a><a href="#twap">03 Simulador TWAP</a><a href="#aprendizaje">04 Entrenamiento</a><a href="#precio">05 Precio</a><a href="#repaso">06 Repaso</a>
+  <a href="#mapa">Entrega</a><a href="#ejercicio-1">Ejercicio 1</a><a href="#ejercicio-2">Ejercicio 2</a><a href="#entorno">Entorno</a><a href="#twap">Simulador TWAP</a><a href="#aprendizaje">Entrenamiento</a><a href="#precio">Mercado y precios</a><a href="#repaso">Repaso</a>
 </div></nav>
 <main id="contenido" class="shell">
 <section id="mapa" aria-labelledby="mapa-title">
-  <header class="section-head"><div><span class="tag">01 / Mapa de la práctica</span><h2 id="mapa-title">Cuatro ejercicios, una orden</h2></div><p>El enunciado da peso a la motivación. En el notebook ejecutado, señala qué bloques cambiaste y explica por qué cada decisión produce el comportamiento que muestras.</p></header>
+  <header class="section-head"><div><h2 id="mapa-title">Cuatro ejercicios, una orden</h2></div><p>El enunciado da peso a la motivación. En el notebook ejecutado, señala qué bloques cambiaste y explica por qué cada decisión produce el comportamiento que muestras.</p></header>
   <div class="ribbon" aria-hidden="true"><span style="width:35%"></span><span style="width:35%"></span><span style="width:15%"></span><span style="width:15%"></span></div>
   <div class="grid-4 rubric">
-    <article class="panel"><span class="score">3,5 pt</span><h3>Completar el ciclo</h3><p>Generar episodios, entrenar, ejecutar la política y mostrar sus resultados.</p></article>
-    <article class="panel"><span class="score">3,5 pt</span><h3>Aprender el ritmo TWAP</h3><p>Diseñar la recompensa, justificar el estado y la parametría y enseñar trayectorias de varios episodios.</p></article>
+    <article class="panel"><span class="score">3,5 pt</span><h3>Completar el ciclo</h3><p>Generar episodios, entrenar, ejecutar la política y mostrar sus resultados.</p><p><a href="#ejercicio-1">Ver el ejercicio 1</a></p></article>
+    <article class="panel"><span class="score">3,5 pt</span><h3>Aprender el ritmo TWAP</h3><p>Diseñar la recompensa, justificar el estado y la parametría y enseñar trayectorias de varios episodios.</p><p><a href="#ejercicio-2">Ver el ejercicio 2</a></p></article>
     <article class="panel"><span class="score">1,5 pt</span><h3>Adaptar ε</h3><p>Definir qué cuenta como progreso y cómo ese progreso reduce la exploración.</p></article>
     <article class="panel"><span class="score">1,5 pt</span><h3>Probar una mejora</h3><p>Ampliar el estado, cambiar el objetivo temporal o introducir una mejora de entrenamiento que puedas explicar.</p></article>
+  </div>
+  <p class="callout" style="margin-top:1rem"><strong>Tu encargo empieza con una compra decidida.</strong> Inversión decide qué comprar o vender y con qué exposición. Ejecución recibe esa decisión y gestiona cómo repartirla. En el ejercicio 2 el objetivo medible es seguir el calendario TWAP. Una extensión puede buscar mejor precio o menor dispersión, con métricas propias.</p>
+</section>
+
+<section class="notebook-section" id="ejercicio-1" aria-labelledby="ejercicio-1-title">
+  <header class="section-head">
+    <div><h2 id="ejercicio-1-title">Ejercicio 1 · Del entorno a una orden ejecutada</h2></div>
+    <p>El cuaderno principal resuelve los 13 bloques del taller, entrena un Double DQN y lo compara con TWAP en la misma orden de Repsol. <a href="ejercicios/ej1_execution_lab.ipynb">Abrir el notebook principal</a></p>
+  </header>
+  <div class="stack">
+    <div class="grid-2">
+      <article class="panel">
+        <h3>Qué comprueba cada bloque</h3>
+        <ul class="checks">
+          <li><strong>1–3 · Episodio y estado.</strong> Se sortean 400–600 pasos de 5 s, con un tamaño de orden entre aproximadamente el 7,5 % y el 12,5 % de los pasos. Un ejemplo guardado tiene 502 pasos, 57 títulos y 562 filas contando las 60 de historial. Si transcurren 10 de 20 pasos y se compran 2 de 5 títulos, el estado indica un 50 % de tiempo y un 60 % de volumen pendientes.</li>
+          <li><strong>4–9 · Precio y acciones.</strong> El VWAP del ejemplo es 101,20 € al ponderar 100 € por 4 títulos y 102 € por 6 títulos. Con referencia de 100 €, esperar da 0, comprar a 99 € da +0,01 y comprar a 101 € da −0,01.</li>
+          <li><strong>10–13 · Cierre y exploración.</strong> El episodio termina al agotar el tiempo o completar la orden. El ejemplo básico añade 0 de recompensa terminal. La probabilidad aleatoria de compra se fija al inicio en títulos de la orden / pasos.</li>
+        </ul>
+      </article>
+      <article class="panel">
+        <h3>Entrenamiento básico</h3>
+        <p>El agente usa las fracciones de tiempo y volumen pendientes para elegir entre esperar y comprar una hija al <code>ask1</code>. La política TWAP del notebook compra cuando el volumen pendiente <strong>supera</strong> al tiempo pendiente y espera en el empate.</p>
+        <p>Antes de entrenar, se guardan 4.096 transiciones. En 40 episodios se realizan 8.254 pasos, 257 actualizaciones de la red principal y 25 sincronizaciones de la red objetivo. La configuración usa γ = 0,99, α = 0,001, dos capas de 32 neuronas y lotes de 32. El valor de ε baja de 1 a 0,05 en 30 episodios.</p>
+        <p class="small">Los datos se separan en 60 días de 2018 para entrenamiento y dos bloques de 30 días de 2019 para validación y test. La demostración de abajo usa una única sesión de test.</p>
+      </article>
+    </div>
+    <article class="panel">
+      <h3>Qué pasó al entrenar y ejecutar</h3>
+      <figure class="notebook-figure">
+        <a href="images/notebooks/ej1-basico-entrenamiento.png" aria-label="Abrir imagen a tamaño original. Curvas de retorno y porcentaje de la orden comprado con medias móviles de ocho episodios"><img src="images/notebooks/ej1-basico-entrenamiento.png" width="990" height="290" alt="Curvas de retorno y porcentaje de la orden comprado con medias móviles de ocho episodios" loading="lazy" decoding="async"></a><span class="sr-only">Salida de ej1_execution_lab.ipynb, celda 50.</span>
+        <figcaption>El retorno refleja el precio de las compras. La fracción ejecutada muestra cuánto de la orden compró el agente. Se suavizan ambas series con una media móvil de ocho episodios.</figcaption>
+      </figure>
+      <p>El 4 de marzo de 2019 a las 15:05:40 ambas políticas terminaron la misma compra de 57 títulos. El episodio ofrecía 462 pasos.</p>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Resultados de la orden de test del Ejercicio 1">
+        <table>
+          <thead><tr><th scope="col">Política</th><th scope="col">Títulos</th><th scope="col">Paso final</th><th scope="col">VWAP propio</th><th scope="col">Slippage</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">DDQN básico</th><td class="num">57 / 57</td><td class="num">57 / 462</td><td class="num">15,1478 €</td><td class="num">−0,2172 pb</td></tr>
+            <tr><th scope="row">TWAP</th><td class="num">57 / 57</td><td class="num">455 / 462</td><td class="num">15,1499 €</td><td class="num">+1,1726 pb</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="notebook-figure">
+        <a href="images/notebooks/ej1-basico-ritmo.png" aria-label="Abrir imagen a tamaño original. El DDQN básico ejecuta toda la orden al comienzo; el TWAP sigue cerca de la diagonal temporal"><img src="images/notebooks/ej1-basico-ritmo.png" width="790" height="340" alt="El DDQN básico ejecuta toda la orden al comienzo; el TWAP sigue cerca de la diagonal temporal" loading="lazy" decoding="async"></a><span class="sr-only">Salida de ej1_execution_lab.ipynb, celda 55.</span>
+        <figcaption>El DDQN básico compró durante los primeros 57 pasos. TWAP repartió la misma cantidad a lo largo del plazo. La diagonal representa el calendario uniforme.</figcaption>
+      </figure>
+      <details>
+        <summary>Ver el gráfico de precios y volumen del DDQN básico</summary>
+        <figure class="notebook-figure">
+          <a href="images/notebooks/ej1-basico-precios.png" aria-label="Abrir imagen a tamaño original. Panel superior con VWAP y precio medio; panel inferior con el volumen de mercado y el volumen ejecutado al principio por el agente"><img src="images/notebooks/ej1-basico-precios.png" width="1486" height="990" alt="Panel superior con VWAP y precio medio; panel inferior con el volumen de mercado y el volumen ejecutado al principio por el agente" loading="lazy" decoding="async"></a><span class="sr-only">Salida de ej1_execution_lab.ipynb, celda 54.</span>
+          <figcaption>El VWAP de mercado de la ventana fue 15,1481 €. El gráfico superior muestra cómo evolucionan los precios de referencia y del agente. El inferior muestra cuándo ocurrieron sus compras frente al volumen negociado.</figcaption>
+        </figure>
+      </details>
+    </article>
+    <details class="panel" id="ejercicio-1-desarrollo-tecnico">
+      <summary>Desarrollo técnico · Recompensa en puntos básicos, entrenamiento y evaluación pareada</summary>
+      <div class="stack">
+        <p>El desarrollo técnico entrena otro DDQN con una recompensa de precio ponderada por volumen. Su retorno sin descuento equivale a menos el slippage de la orden, menos 50 pb multiplicados por la fracción que quedó pendiente y se compró de forma forzada al último ask. El VWAP de referencia excluye intervalos de más de 50.500 títulos. El ejercicio 2 utiliza este agente entrenado como referencia de precio. <a href="ejercicios/ej1_desarrollo_tecnico.ipynb">Abrir el desarrollo técnico</a></p>
+        <p>El cuaderno principal comprueba estas mejoras en sus últimas celdas. En 4 de 30 ventanas de prueba cambió el VWAP al filtrar bloques. En la ventana con mayor diferencia pasó de 15,1386 € a 15,1277 €. Al probar la exploración en 50 órdenes, se completaron a tiempo 34 con probabilidad fija y 50 con la adaptativa.</p>
+        <div>
+          <h3>Exploración · Cómo entra la experiencia en el buffer</h3>
+          <p>El experimento del cuaderno técnico compara 300 episodios de entrenamiento. Con probabilidad fija se completa a tiempo el 54,33 % y se fuerzan 2,58 títulos de media. Con <code>p = títulos pendientes / pasos restantes</code> se completa el 100 % y se usa de media el 98,20 % del plazo. Una moneda con p = 50 % también completa el 100 %, pero solo usa el 19,75 % del plazo.</p>
+          <figure class="notebook-figure"><a href="images/notebooks/ej1-exploracion.png" aria-label="Abrir imagen a tamaño original. Comparación de trayectorias y proporción de órdenes completas para tres formas de explorar y TWAP"><img src="images/notebooks/ej1-exploracion.png" width="1290" height="370" alt="Comparación de trayectorias y proporción de órdenes completas para tres formas de explorar y TWAP" loading="lazy" decoding="async"></a><span class="sr-only">Salida de ej1_desarrollo_tecnico.ipynb, celda 13.</span><figcaption>El panel de la izquierda fija el mismo episodio para ver el ritmo. El de la derecha cuenta la finalización antes de compras forzadas. Aquí cambia la probabilidad de comprar al explorar. La frecuencia de exploración ε conserva su propio calendario.</figcaption></figure>
+        </div>
+        <div>
+          <h3>Hiperparámetros · Qué se seleccionó en validación</h3>
+          <p>La rejilla compara 24 combinaciones, con dos semillas por combinación y 150 episodios de validación compartidos. Se elige γ = 0,999, α = 0,001, 64 neuronas por capa y buffer de 100.000. La configuración obtuvo −1,755 pb de retorno medio y completó el 100 % de las órdenes. TWAP obtuvo −2,21 pb en ese conjunto. Las primeras posiciones de la rejilla están próximas en relación con la variación entre semillas.</p>
+          <figure class="notebook-figure"><a href="images/notebooks/ej1-rejilla.png" aria-label="Abrir imagen a tamaño original. Barras de retorno medio en validación por gamma, tasa de aprendizaje, neuronas y tamaño de buffer"><img src="images/notebooks/ej1-rejilla.png" width="1390" height="357" alt="Barras de retorno medio en validación por gamma, tasa de aprendizaje, neuronas y tamaño de buffer" loading="lazy" decoding="async"></a><span class="sr-only">Salida de ej1_desarrollo_tecnico.ipynb, celda 24.</span><figcaption>Cada barra promedia semillas y las demás elecciones de la rejilla. Las líneas horizontales sitúan TWAP y el agente aleatorio adaptativo.</figcaption></figure>
+          <figure class="notebook-figure"><a href="images/notebooks/ej1-gamma.png" aria-label="Abrir imagen a tamaño original. Curvas de retorno, duración y completitud agrupadas por gamma"><img src="images/notebooks/ej1-gamma.png" width="1390" height="350" alt="Curvas de retorno, duración y completitud agrupadas por gamma" loading="lazy" decoding="async"></a><span class="sr-only">Salida de ej1_desarrollo_tecnico.ipynb, celda 25.</span><figcaption>La comparación por γ ayuda a ver cuándo se manifiesta la penalización por volumen pendiente. Con un descuento más fuerte, esa señal pesa menos en las decisiones alejadas del cierre.</figcaption></figure>
+          <figure class="notebook-figure"><a href="images/notebooks/ej1-estabilidad.png" aria-label="Abrir imagen a tamaño original. Resultados de tres semillas para entrenamientos de 400, 800 y 1200 episodios"><img src="images/notebooks/ej1-estabilidad.png" width="690" height="330" alt="Resultados de tres semillas para entrenamientos de 400, 800 y 1200 episodios" loading="lazy" decoding="async"></a><span class="sr-only">Salida de ej1_desarrollo_tecnico.ipynb, celda 27.</span><figcaption>Los retornos medios en validación fueron −1,750, −2,064 y −1,974 pb para 400, 800 y 1.200 episodios, respectivamente. El experimento conserva 400 episodios.</figcaption></figure>
+          <figure class="notebook-figure"><a href="images/notebooks/ej1-neuronas.png" aria-label="Abrir imagen a tamaño original. Retorno por semilla y evolución del porcentaje de órdenes completas con 4 a 64 neuronas por capa"><img src="images/notebooks/ej1-neuronas.png" width="1290" height="353" alt="Retorno por semilla y evolución del porcentaje de órdenes completas con 4 a 64 neuronas por capa" loading="lazy" decoding="async"></a><span class="sr-only">Salida de ej1_desarrollo_tecnico.ipynb, celda 29.</span><figcaption>Las cinco anchuras completaron todas las órdenes en validación. Con 4 neuronas por capa la desviación entre semillas del retorno fue 0,261 pb y con 64 fue 0,073 pb.</figcaption></figure>
+        </div>
+        <div>
+          <h3>Entrenamiento final · Cuándo aprende a terminar</h3>
+          <p>La ejecución guardada recoge 400 episodios y 157.533 pasos. El entrenamiento actualiza la red principal cada 8 pasos y la objetivo cada 80. La pérdida MSE registra el ajuste de valores Q al objetivo de entrenamiento. Para evaluar el comportamiento, observa también la completitud y el plazo usado.</p>
+          <figure class="notebook-figure"><a href="images/notebooks/ej1-entrenamiento.png" aria-label="Abrir imagen a tamaño original. Retorno, órdenes completas, plazo utilizado y pérdida MSE en 400 episodios"><img src="images/notebooks/ej1-entrenamiento.png" width="1290" height="640" alt="Retorno, órdenes completas, plazo utilizado y pérdida MSE en 400 episodios" loading="lazy" decoding="async"></a><span class="sr-only">Salida de ej1_desarrollo_tecnico.ipynb, celda 39.</span><figcaption>Al bajar la exploración, cae la tasa de órdenes completas y empeora el retorno. La tasa se recupera en la fase final. El último panel muestra el MSE en escala logarítmica.</figcaption></figure>
+          <figure class="notebook-figure"><a href="images/notebooks/ej1-epsilon.png" aria-label="Abrir imagen a tamaño original. Epsilon desciende de uno a 0,05 hacia el episodio 240 y se mantiene hasta el final"><img src="images/notebooks/ej1-epsilon.png" width="1290" height="230" alt="Epsilon desciende de uno a 0,05 hacia el episodio 240 y se mantiene hasta el final" loading="lazy" decoding="async"></a><span class="sr-only">Salida de ej1_desarrollo_tecnico.ipynb, celda 39.</span><figcaption>El calendario lineal llega a ε = 0,05 hacia el episodio 240. Esta ejecución precede al ajuste de ε por progreso del ejercicio 3.</figcaption></figure>
+        </div>
+        <div>
+          <h3>Evaluación · Precio, dispersión y perfil de compras</h3>
+          <p>El cuaderno compara políticas sobre 300 episodios compartidos en cada partición. El agente entrenado completó el 100 %. En test usó el 81,29 % del plazo de media, frente al 98,25 % de TWAP. Un valor positivo de slippage equivale a pagar más que el VWAP de mercado.</p>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Resultados de la evaluación pareada del Ejercicio 1">
+            <table>
+              <thead><tr><th scope="col">Partición</th><th scope="col">Slippage DDQN</th><th scope="col">Slippage TWAP</th><th scope="col">Retorno DDQN − TWAP</th><th scope="col">IC 95 % del retorno</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Train</th><td class="num">2,437 pb</td><td class="num">2,490 pb</td><td class="num">+0,054 pb</td><td class="num">[−1,502, +1,543] pb</td></tr>
+                <tr><th scope="row">Validación</th><td class="num">2,143 pb</td><td class="num">1,943 pb</td><td class="num">−0,200 pb</td><td class="num">[−1,550, +1,084] pb</td></tr>
+                <tr><th scope="row">Test</th><td class="num">3,378 pb</td><td class="num">2,068 pb</td><td class="num">−1,310 pb</td><td class="num">[−2,263, −0,349] pb</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <figure class="notebook-figure"><a href="images/notebooks/ej1-pareada.png" aria-label="Abrir imagen a tamaño original. Histogramas del slippage del DDQN, TWAP y aleatorio adaptativo en entrenamiento, validación y test"><img src="images/notebooks/ej1-pareada.png" width="1389" height="350" alt="Histogramas del slippage del DDQN, TWAP y aleatorio adaptativo en entrenamiento, validación y test" loading="lazy" decoding="async"></a><span class="sr-only">Salida de ej1_desarrollo_tecnico.ipynb, celda 43.</span><figcaption>El DDQN muestra mayor dispersión. En test su desviación típica es 7,841 pb, frente a 2,755 pb de TWAP.</figcaption></figure>
+          <figure class="notebook-figure"><a href="images/notebooks/ej1-tendencia.png" aria-label="Abrir imagen a tamaño original. Dispersión entre la tendencia del mid y el retorno relativo del DDQN, con pendiente negativa en los tres conjuntos"><img src="images/notebooks/ej1-tendencia.png" width="1390" height="377" alt="Dispersión entre la tendencia del mid y el retorno relativo del DDQN, con pendiente negativa en los tres conjuntos" loading="lazy" decoding="async"></a><span class="sr-only">Salida de ej1_desarrollo_tecnico.ipynb, celda 45.</span><figcaption>En test, la tendencia del precio medio y la diferencia de retorno tienen una relación negativa, con R² = 0,591. La compra concentrada tarde sale peor frente a TWAP cuando el precio sube durante el episodio.</figcaption></figure>
+          <figure class="notebook-figure"><a href="images/notebooks/ej1-politica.png" aria-label="Abrir imagen a tamaño original. Mapa de ventaja de comprar y trayectorias de validación con compras del DDQN concentradas cerca del final"><img src="images/notebooks/ej1-politica.png" width="1290" height="450" alt="Mapa de ventaja de comprar y trayectorias de validación con compras del DDQN concentradas cerca del final" loading="lazy" decoding="async"></a><span class="sr-only">Salida de ej1_desarrollo_tecnico.ipynb, celda 48.</span><figcaption>El mapa compara Q(comprar) y Q(esperar). Tras la compra inicial que impone el agente, el DDQN suele esperar hasta que queda cerca de un tercio del plazo y compra en ráfaga. TWAP sigue aproximadamente la diagonal.</figcaption></figure>
+          <p>En las siguientes figuras, ambas políticas ejecutan la orden de 38 títulos del 12 de febrero de 2019 a las 15:03:40, con 499 pasos disponibles.</p>
+          <figure class="notebook-figure"><a href="images/notebooks/ej1-ejemplo-ddqn.png" aria-label="Abrir imagen a tamaño original. Ejecución de validación del DDQN técnico con una ráfaga de compras tardía"><img src="images/notebooks/ej1-ejemplo-ddqn.png" width="1224" height="830" alt="Ejecución de validación del DDQN técnico con una ráfaga de compras tardía" loading="lazy" decoding="async"></a><span class="sr-only">Salida de ej1_desarrollo_tecnico.ipynb, celda 49.</span><figcaption>DDQN técnico · compra completa, con slippage de +4,95 pb.</figcaption></figure>
+          <figure class="notebook-figure"><a href="images/notebooks/ej1-ejemplo-twap.png" aria-label="Abrir imagen a tamaño original. Ejecución de la misma orden de validación con compras espaciadas de TWAP"><img src="images/notebooks/ej1-ejemplo-twap.png" width="1224" height="830" alt="Ejecución de la misma orden de validación con compras espaciadas de TWAP" loading="lazy" decoding="async"></a><span class="sr-only">Salida de ej1_desarrollo_tecnico.ipynb, celda 49.</span><figcaption>TWAP · compra completa, con slippage de +1,65 pb.</figcaption></figure>
+        </div>
+      </div>
+    </details>
+    <p class="callout">En el ejemplo básico las compras se concentran al comienzo. En el desarrollo técnico se concentran más tarde. El ejercicio 2 cambia la recompensa para medir el desvío a lo largo de toda la trayectoria.</p>
+
+    <details class="panel">
+      <summary>Consultar las salidas de texto · notebook principal</summary>
+      <p class="small">Texto y tablas de la ejecución guardada, agrupados por posición de celda en el cuaderno.</p>
+      <div class="notebook-output" role="region" tabindex="0" aria-label="Salidas de texto de notebook principal"><pre>Celda 5
+          Días Primera sesión Última sesión
+Conjunto
+train       60     2018-01-02    2018-03-26
+val         30     2019-01-02    2019-02-12
+test        30     2019-02-13    2019-03-26
+
+Celda 10
+50 sorteos cumplen los rangos. Ejemplo (pasos, títulos, filas con historial): (502, 57, 562)
+
+Celda 12
+2018-02-16 · historial desde 13:41:50 · orden desde 13:46:50 · 502 pasos de ejecución.
+
+Celda 14
+Al principio: [1. 1.] · tras 10 pasos y dos compras: [0.5 0.6]
+
+Celda 16
+   Precio de referencia (€)  Títulos
+0                     100.0      0.0
+1                     100.0      4.0
+2                     102.0      6.0
+3                     104.0      0.0
+VWAP del ejemplo: 101.20 €
+
+Celda 18
+VWAP al llegar a cada fila: [100.0, 100.0, 101.2, 101.2]
+
+Celda 20
+Esperar, comprar a 99 € y comprar a 101 € con referencia 100 €: [0.0, 0.01, -0.01]
+
+Celda 22
+Primera compra: 1 título, VWAP 101.00 €, recompensa +0.00198.
+
+Celda 24
+Volumen por acción: [1, 0] · VWAP tras cada acción: [101.0, 101.0]
+
+Celda 26
+   Paso  Comprados  Plazo  Orden completa  Terminal
+0     9          1  False           False     False
+1    10          1   True           False      True
+2     9          2  False            True      True
+3    10          2   True            True      True
+
+Celda 28
+Recompensa adicional al terminar: 0.0
+
+Celda 30
+Frecuencia observada de compra: 10.31% (objetivo: 10 %).
+
+Celda 33
+Tras esperar y comprar: [0.9964 0.9815] · recompensa de la compra: -0.001194
+Agota el plazo: 472/472 pasos, 0/57 títulos.
+Completa la orden: 50/447 pasos, 50/50 títulos.
+
+Celda 36
+   Tiempo pendiente  Volumen pendiente   Acción
+0               0.6                0.4  esperar
+1               0.6                0.6  esperar
+2               0.6                0.8  comprar
+
+Celda 40
+Epsilon a lo largo del entrenamiento:
+  tras  0 episodios: 1.000
+  tras 10 episodios: 0.683
+  tras 20 episodios: 0.367
+  tras 30 episodios: 0.050
+  tras 40 episodios: 0.050
+
+Celda 43
+2 entradas, 2 acciones. Q inicial para [esperar, comprar]: [-0.166 -0.153].
+
+Celda 46
+Buffer: 4,096 transiciones, ambas acciones y 8 terminales.
+
+Celda 49
+          Pasos  Retorno  Fracción ejecutada       MSE  Epsilon
+Episodio
+1           468 -0.02607                 1.0  2.12e-06  1.00000
+10          426 -0.05277                 1.0  1.06e-06  0.71500
+20           61 -0.16141                 1.0  4.50e-06  0.39833
+30           48  0.00056                 1.0  1.19e-05  0.08167
+40           65 -0.06235                 1.0  7.80e-06  0.05000
+8,254 pasos · 257 actualizaciones DDQN · 25 sincronizaciones.
+
+Celda 53
+Sesión de test: 2019-03-04, inicio 15:05:40.
+             Títulos  Orden  Pasos usados  Plazo (pasos)  VWAP propio (€)  \
+Política
+DDQN básico       57     57            57            462          15.1478
+TWAP              57     57           455            462          15.1499
+
+             VWAP mercado (€)  Slippage (pb)
+Política
+DDQN básico           15.1481        -0.2172
+TWAP                  15.1481         1.1726
+
+Celda 59
+        Sesión    Inicio  VWAP sin filtrar (€)  VWAP filtrado (€)  Cambio (pb)
+29  2019-02-27  16:31:20               15.1386            15.1277      -7.1793
+Ventanas con un cambio de VWAP: 4/30.
+
+Celda 60
+TWAP: 0 títulos forzados · slippage +4.57 pb · penalización 0.00 pb · retorno -4.57 pb.
+Esperar siempre: 57 títulos forzados · slippage +1.32 pb · penalización 50.00 pb · retorno -51.32 pb.
+
+Celda 62
+             Órdenes completas  Órdenes evaluadas  Títulos forzados (media)
+Exploración
+fixed                       34                 50                      1.44
+adaptive                    50                 50                      0.00
+
+Celda 64
+Rejilla guardada: 24 configuraciones, 48 entrenamientos.
+                                         retorno_medio_pb  \
+gamma alpha  hidden_neurons buffer_size
+0.999 0.0010 64             100000                 -1.755
+0.950 0.0001 64             100000                 -1.809
+0.990 0.0010 16             20000                  -1.822
+0.999 0.0010 16             100000                 -1.996
+0.990 0.0010 16             100000                 -2.023
+
+                                         ordenes_completas_pct  semillas
+gamma alpha  hidden_neurons buffer_size
+0.999 0.0010 64             100000                     100.000         2
+0.950 0.0001 64             100000                     100.000         2
+0.990 0.0010 16             20000                       97.667         2
+0.999 0.0010 16             100000                     100.000         2
+0.990 0.0010 16             100000                     100.000         2
+Duración del entrenamiento
+           retorno_medio_pb  desviacion_entre_semillas_pb  \
+nepisodes
+400                  -1.750                         0.073
+800                  -2.064                         0.553
+1200                 -1.974                         0.174
+
+           ordenes_completas_pct  semillas
+nepisodes
+400                        100.0         3
+800                        100.0         3
+1200                       100.0         3
+Neuronas por capa
+                retorno_medio_pb  desviacion_entre_semillas_pb  \
+hidden_neurons
+4                         -1.949                         0.261
+8                         -2.200                         0.601
+16                        -2.054                         0.142
+32                        -2.423                         0.407
+64                        -1.750                         0.073
+
+                ordenes_completas_pct  semillas
+hidden_neurons
+4                               100.0         3
+8                               100.0         3
+16                              100.0         3
+32                              100.0         3
+64                              100.0         3
+
+Celda 66
+               Órdenes completas (%)  Slippage medio (pb)  \
+Política
+DDQN de la PR                  100.0                 3.38
+TWAP                           100.0                 2.07
+
+               Desviación del slippage (pb)  Plazo usado (%, mediana)
+Política
+DDQN de la PR                          7.84                     81.30
+TWAP                                   2.76                     98.31
+Coste adicional medio del DDQN frente a TWAP: +1.31 pb.</pre></div>
+    </details>
+
+    <details class="panel">
+      <summary>Consultar las salidas de texto · desarrollo técnico</summary>
+      <p class="small">Texto y tablas de la ejecución guardada, agrupados por posición de celda en el cuaderno.</p>
+      <div class="notebook-output" role="region" tabindex="0" aria-label="Salidas de texto de desarrollo técnico"><pre>Celda 3
+splits: {&#x27;train&#x27;: &#x27;60 días (2018-01-02 → 2018-03-26)&#x27;, &#x27;val&#x27;: &#x27;30 días (2019-01-02 → 2019-02-12)&#x27;, &#x27;test&#x27;: &#x27;30 días (2019-02-13 → 2019-03-26)&#x27;}
+TensorFlow 2.21.0 | Keras backend: tensorflow
+
+Celda 5
+Overwriting ../src/envs/best_execution_env.py
+
+Celda 6
+Overwriting ../src/envs/__init__.py
+
+Celda 8
+n_features = 2 | n_actions = 2
+                                                    sum  count resultado
+prueba
+(1) 400 ≤ bins ≤ 600 y CARE en [7,5 %, 12,5 %]      300    300        OK
+(2) episodio = bins y look_back + bins filas co...  300    300        OK
+(3) observación inicial = [1, 1]                    300    300        OK
+(4) VWAP del episodio = Σ mid(t−1)·vol(t) / Σ vol   300    300        OK
+(5) VWAP de mercado en el último step = VWAP de...  300    300        OK
+
+Celda 9
+Compra al ask 15.815 con VWAP de mercado 15.8035 → recompensa -0.1273 (pb sobre la orden)
+Orden de 57 títulos completada en el step 58 de 502: done=True, estado siguiente = None
+Sin comprar nunca: done en el step 502 (= bins), ejecución forzada de 57 títulos, retorno = -54.09 = −slippage (-4.09) − penalización (50)
+Todas las comprobaciones de step() pasan.
+
+Celda 12
+                        % órdenes completas  títulos forzados (media)  % del tiempo usado  1ª compra (% tiempo)  última compra (% tiempo)  slippage (pb)  \
+política
+Moneda 50 %                         100.000                     0.000              19.747                 0.203                    19.545          3.311
+p fijo = CARE/bins                   54.333                     2.583              94.201                 2.078                    93.111          2.289
+p adaptativo (elegido)              100.000                     0.000              98.195                 2.003                    97.993          2.259
+TWAP (referencia)                   100.000                     0.000              98.228                 0.202                    98.025          2.203
+
+                        retorno medio  retorno std
+política
+Moneda 50 %                    -3.311       15.929
+p fijo = CARE/bins             -4.968        6.239
+p adaptativo (elegido)         -2.259        4.154
+TWAP (referencia)              -2.203        3.612
+
+Celda 16
+Overwriting ../src/agents/baselines.py
+
+Celda 17
+Diferencia máxima Q numpy vs Keras: 7.0e-08
+Inferencia de 1 estado: Keras 1.20 ms vs numpy 7.6 µs  (×158)
+TWAP: 39 compras para una orden de 39 en 506 steps; separación entre compras = [np.int64(12), np.int64(13)] steps (ideal 13.0)
+
+Celda 19
+Overwriting ../src/training/ej1.py
+
+Celda 21
+Overwriting ../src/training/grid_ej1.py
+
+Celda 22
+48 entrenamientos (24 configuraciones × 2 semillas), 143 min de CPU en total
+
+Celda 23
+Ranking de configuraciones (media de 2 semillas, 150 episodios de validación cada una).
+val_return = −slippage − penalización, en pb (más alto = mejor). &#x27;entre_semillas&#x27; = |diferencia| entre las 2 semillas.
+                                        val_return  entre_semillas  val_std_episodios  completas  tiempo_usado  loss_final
+gamma alpha hidden_neurons buffer_size
+0.999 0.001 64             100000           -1.755           0.146             12.509    100.000         0.880       0.010
+0.950 0.000 64             100000           -1.809           0.116             13.761    100.000         0.956       0.508
+0.990 0.001 16             20000            -1.822           0.323             13.782     97.667         0.919       0.013
+0.999 0.001 16             100000           -1.996           0.201             10.831    100.000         0.764       0.126
+0.990 0.001 16             100000           -2.023           0.051              8.108    100.000         0.826       0.030
+0.999 0.001 64             20000            -2.120           0.248             11.255    100.000         0.624       0.159
+0.990 0.000 64             100000           -2.202           0.289             10.242    100.000         0.663       0.265
+0.999 0.001 16             20000            -2.268           1.251             15.420    100.000         0.493       0.017
+0.990 0.001 64             20000            -2.353           1.081             13.944    100.000         0.506       0.387
+                           100000           -2.415           0.957             14.434    100.000         0.489       0.019
+0.999 0.000 64             20000            -2.660           0.466             13.582    100.000         0.268       0.015
+0.950 0.001 16             20000            -2.676           0.435             14.683    100.000         0.287       1.024
+0.999 0.000 64             100000           -2.899           1.479             13.642     82.000         0.891       0.044
+0.990 0.000 16             20000            -3.115           2.216             10.743     50.000         0.961       0.432
+0.950 0.001 16             100000           -4.314           2.841             16.935     72.000         0.548       0.373
+            64             100000           -5.277           6.971             14.977     62.667         0.974       0.271
+0.999 0.000 16             20000           -11.175          18.964             12.997     50.000         0.934       0.460
+0.950 0.000 16             100000          -11.976          18.166             17.234     50.000         0.550       1.952
+            64             20000           -16.079          26.372             12.711     50.000         0.550       1.938
+0.990 0.000 64             20000           -18.604          16.565             16.243      8.333         1.000       1.394
+            16             100000          -20.111          36.529             14.647     50.000         0.916       2.307
+0.999 0.000 16             100000          -23.928          27.355             15.598      0.000         1.000       0.053
+0.950 0.001 64             20000           -27.201          50.150             14.559     50.000         0.899       0.017
+      0.000 16             20000           -52.276           0.000             17.096      0.000         1.000       3.670
+
+Celda 24
+Validación (150 episodios): TWAP = -2.21 pb | aleatorio adaptativo = -2.38 pb
+
+Celda 27
+                       mean                                            std
+          val_completed_pct val_pct_time_used val_return val_completed_pct val_pct_time_used val_return
+nepisodes
+400                 100.000             0.878     -1.750             0.000             0.044      0.073
+800                 100.000             0.736     -2.064             0.000             0.232      0.553
+1200                100.000             0.862     -1.974             0.000             0.090      0.174
+
+Celda 29
+Mejor configuración (γ=0,999, α=1e-3, buffer 100k, 400 episodios) con distinto tamaño de red; 3 semillas × 150 episodios de val.
+TWAP en los mismos episodios: -2.21 pb
+                parametros  val_return  entre_semillas_std  peor_semilla  completas  tiempo_usado  loss_final  vs_TWAP
+hidden_neurons
+4                       42      -1.949               0.261        -2.175    100.000         0.764       1.063    0.262
+8                      114      -2.200               0.601        -2.893    100.000         0.537       0.046    0.011
+16                     354      -2.054               0.142        -2.169    100.000         0.772       0.086    0.157
+32                    1218      -2.423               0.407        -2.893    100.000         0.448       0.128   -0.213
+64                    4482      -1.750               0.073        -1.828    100.000         0.878       0.009    0.461
+
+Celda 33
+epsilon_decay = 0.00396 por episodio | ~62 learn() por episodio
+
+Celda 34
+[1mModel: &quot;functional_2&quot;[0m
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃[1m [0m[1mLayer (type)                   [0m[1m [0m┃[1m [0m[1mOutput Shape          [0m[1m [0m┃[1m [0m[1m      Param #[0m[1m [0m┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ input_layer_2 ([38;5;33mInputLayer[0m)      │ ([38;5;45mNone[0m, [38;5;34m2[0m)              │             [38;5;34m0[0m │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_6 ([38;5;33mDense[0m)                 │ ([38;5;45mNone[0m, [38;5;34m64[0m)             │           [38;5;34m192[0m │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_7 ([38;5;33mDense[0m)                 │ ([38;5;45mNone[0m, [38;5;34m64[0m)             │         [38;5;34m4,160[0m │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_8 ([38;5;33mDense[0m)                 │ ([38;5;45mNone[0m, [38;5;34m2[0m)              │           [38;5;34m130[0m │
+└─────────────────────────────────┴────────────────────────┴───────────────┘
+[1m Total params: [0m[38;5;34m4,482[0m (17.51 KB)
+[1m Trainable params: [0m[38;5;34m4,482[0m (17.51 KB)
+[1m Non-trainable params: [0m[38;5;34m0[0m (0.00 B)
+
+Celda 36
+buffer exps: 0
+buffer exps: 25000
+buffer exps: 50000
+buffer exps: 75000
+buffer lleno: 100000 experiencias
+
+Celda 38
+Episode: 0, steps: 458.0, rew: -3.09, mse: 0.0038, eps: 1.0, 0s
+Episode: 25, steps: 484.32, rew: -2.32, mse: 0.0044, eps: 0.9, 5s
+Episode: 50, steps: 496.04, rew: -3.62, mse: 0.0132, eps: 0.8, 10s
+Episode: 75, steps: 488.92, rew: -2.35, mse: 0.0077, eps: 0.7, 14s
+Episode: 100, steps: 504.72, rew: -2.14, mse: 0.0296, eps: 0.6, 19s
+Episode: 125, steps: 486.24, rew: -3.48, mse: 0.1616, eps: 0.5, 24s
+Episode: 150, steps: 462.48, rew: -6.3, mse: 0.1523, eps: 0.4, 28s
+Episode: 175, steps: 489.24, rew: -12.15, mse: 1.3528, eps: 0.3, 33s
+Episode: 200, steps: 491.8, rew: -16.13, mse: 0.2623, eps: 0.2, 37s
+Episode: 225, steps: 474.92, rew: -16.43, mse: 18.6, eps: 0.11, 42s
+Episode: 250, steps: 414.2, rew: -12.86, mse: 0.2368, eps: 0.05, 46s
+Episode: 275, steps: 334.4, rew: -6.75, mse: 0.0878, eps: 0.05, 50s
+Episode: 300, steps: 347.28, rew: -10.96, mse: 0.0148, eps: 0.05, 53s
+Episode: 325, steps: 304.72, rew: -8.24, mse: 0.0234, eps: 0.05, 56s
+Episode: 350, steps: 122.68, rew: -0.32, mse: 0.0137, eps: 0.05, 57s
+Episode: 375, steps: 182.0, rew: -4.45, mse: 0.1232, eps: 0.05, 59s
+Entrenamiento: 400 episodios, 157,533 steps, 61 s. Pesos guardados en resultados/ej1_ddqn.weights.h5
+
+Celda 42
+                 retorno medio (pb)  retorno std  slippage medio (pb)  slippage std  % completas  % tiempo usado  1ª compra (% t)  última compra (% t)
+train DDQN                   -2.437       12.240                2.437        12.240      100.000          81.289            0.000               81.090
+      TWAP                   -2.490        4.240                2.490         4.240      100.000          98.249            0.199               98.050
+      Aleatorio              -2.388        4.700                2.388         4.700      100.000          98.009            1.824               97.810
+val   DDQN                   -2.143       10.525                2.143        10.525      100.000          81.289            0.000               81.090
+      TWAP                   -1.943        3.180                1.943         3.180      100.000          98.249            0.199               98.050
+      Aleatorio              -2.097        3.720                2.097         3.720      100.000          98.009            1.824               97.810
+test  DDQN                   -3.378        7.841                3.378         7.841      100.000          81.289            0.000               81.090
+      TWAP                   -2.068        2.755                2.068         2.755      100.000          98.249            0.199               98.050
+      Aleatorio              -2.038        3.135                2.038         3.135      100.000          98.009            1.824               97.810
+
+Celda 43
+       DDQN − TWAP (pb)  IC 95 % inf  IC 95 % sup  % episodios en que DDQN gana
+split
+train             0.054       -1.502        1.543                        50.667
+val              -0.200       -1.550        1.084                        52.000
+test             -1.310       -2.263       -0.349                        46.000
+
+Celda 45
+       tendencia media (pb)  DDQN − TWAP medio (pb)  pendiente    R²  DDQN − TWAP sin tendencia (intercepto)
+split
+train                 1.368                   0.054     -0.281 0.522                                   0.438
+val                   1.446                  -0.200     -0.261 0.622                                   0.177
+test                  3.843                  -1.310     -0.277 0.591                                  -0.246
+
+Celda 49
+&lt;IPython.core.display.Markdown object&gt;
+&lt;IPython.core.display.Markdown object&gt;</pre></div>
+    </details>
+  </div>
+</section>
+
+<section class="notebook-section" id="ejercicio-2" aria-labelledby="ejercicio-2-title">
+  <header class="section-head">
+    <h2 id="ejercicio-2-title">Ejercicio 2 · Enseñar el ritmo TWAP</h2>
+    <div><p>El agente entrenado reparte las compras a lo largo del plazo. En la evaluación emparejada completó 150 de 150 órdenes de Repsol con un desvío medio de 0,544 puntos porcentuales de la orden.</p><p><a href="ejercicios/ej2_twap.ipynb">Abrir el notebook del ejercicio 2</a></p></div>
+  </header>
+  <div class="stack">
+    <div class="grid-2">
+      <article class="panel">
+        <h3>Qué cambia en el entorno</h3>
+        <p><code>TwapEnv</code> hereda del entorno del <a href="ejercicios/ej1_desarrollo_tecnico.ipynb">desarrollo técnico del ejercicio 1</a>. Conserva el estado de tiempo y volumen restantes, los pasos de 5 s y las acciones de esperar o comprar un título al ask. El agente también decide la primera compra.</p>
+        <p>Con <strong>V</strong> títulos en <strong>N</strong> pasos, el plan continuo lleva <strong>(V/N) × t</strong> títulos en el paso <strong>t</strong>. Si llevas <strong>x</strong> títulos comprados, el desvío en títulos es <strong>d = x − (V/N) × t</strong>.</p>
+        <p class="formula">e = 100 × d / V = 100 × (τ − ν)<br>Recompensa después del paso = −|e|</p>
+        <p>τ y ν son las fracciones restantes de tiempo y volumen. El desvío se expresa en puntos porcentuales de la orden (pp). Si terminas pronto, se cobra por adelantado el desvío descontado hasta el vencimiento. Si vence con pendiente, el último paso ya penaliza el faltante. El simulador registra un cierre forzado al último ask para calcular el coste de toda la orden. Ese cierre queda fuera de la recompensa, del desvío y de la finalización por la política.</p>
+        <p><a href="#twap" id="try-notebook-reward">Probar la recompensa en el simulador</a></p>
+      </article>
+      <article class="panel">
+        <h3>Dos referencias para leer los resultados</h3>
+        <p>El TWAP del enunciado compra si <strong>ν &gt; τ</strong>. El TWAP de redondeo usa el tamaño de la orden y su plazo para elegir la acción que deja el acumulado más cerca del plan al acabar el paso. Su error marca la referencia óptima de la recompensa directa.</p>
+        <figure class="notebook-figure">
+          <a href="images/twap_model/twap_reproduction_dqn.png" aria-label="Abrir imagen a tamaño original. Figura del enunciado con precios arriba y compras acumuladas en escalones abajo."><img src="images/twap_model/twap_reproduction_dqn.png" width="933" height="586" alt="Figura del enunciado con precios arriba y compras acumuladas en escalones abajo." loading="lazy" decoding="async"></a><span class="sr-only">Salida de ej2_twap.ipynb, celda 5.</span>
+          <figcaption>Referencia del enunciado reproducida en el notebook. En el panel inferior, los pequeños escalones naranjas representan las órdenes hijas repartidas a lo largo del plazo.</figcaption>
+        </figure>
+      </article>
+    </div>
+
+    <article class="panel">
+      <h3>Comprueba la señal antes de entrenar</h3>
+      <p>En los mismos 150 episodios, el retorno medio de la recompensa de seguimiento fue de −254,692 para el TWAP de redondeo, −413,214 para el TWAP del enunciado y −2.161,120 para la política aleatoria. En otro ensayo, sustituir los precios por cotizaciones alteradas dejó idénticas las recompensas de los 493 pasos.</p>
+      <details>
+        <summary>Ver qué estados visita la exploración</summary>
+        <p>Al explorar, la probabilidad de compra es el número de títulos pendientes dividido por los pasos restantes. En 40 episodios, los percentiles 5 y 95 del desvío fueron −4,3 y +4,4 títulos. El 84 % de los pasos quedó fuera de la banda de ±0,5 títulos.</p>
+        <figure class="notebook-figure">
+          <a href="images/notebooks/ej2-exploration.png" aria-label="Abrir imagen a tamaño original. Distribución del desvío en títulos visitado por la política de exploración a ambos lados del plan."><img src="images/notebooks/ej2-exploration.png" width="928" height="342" alt="Distribución del desvío en títulos visitado por la política de exploración a ambos lados del plan." loading="lazy" decoding="async"></a><span class="sr-only">Salida de ej2_twap.ipynb, celda 17.</span>
+          <figcaption>La política explora estados por delante y por detrás de la diagonal. La red recoge ejemplos para corregir el rumbo desde ambos lados.</figcaption>
+        </figure>
+      </details>
+    </article>
+
+    <article class="panel">
+      <h3>Lee la curva sin exploración</h3>
+      <p>El Double DQN usa dos capas de 64 neuronas, tasa de aprendizaje 0,001, lotes de 32 y un buffer de 50.000 transiciones con 12.500 iniciales. Actualiza la red cada 8 pasos y copia la objetivo cada 80. Entrena 300 episodios con γ = 0,5. ε desciende de 1 a 0,05 durante los primeros 150 episodios.</p>
+      <figure class="notebook-figure">
+        <a href="images/notebooks/ej2-training.png" aria-label="Abrir imagen a tamaño original. Recompensa durante el entrenamiento a la izquierda y desvío de la política sin exploración a la derecha."><img src="images/notebooks/ej2-training.png" width="1290" height="350" alt="Recompensa durante el entrenamiento a la izquierda y desvío de la política sin exploración a la derecha." loading="lazy" decoding="async"></a><span class="sr-only">Salida de ej2_twap.ipynb, celda 23.</span>
+        <figcaption>Cada 20 episodios se evalúa la política sin exploración en 20 órdenes fijas. El desvío baja de 50,10 pp en el episodio 40 a 0,63 pp en el 100 y 0,56 pp en el 120. En esa evaluación, la tasa de órdenes completas llega al 100 % en el episodio 120. Se guardan los pesos del episodio 300.</figcaption>
+      </figure>
+    </article>
+
+    <article class="panel">
+      <h3>Compara el comportamiento con los dos TWAP</h3>
+      <p>La evaluación usa 150 episodios emparejados con fecha, hora, plazo y tamaño iguales para cada política. Los episodios se muestrean con otra semilla de los 60 días de entrenamiento de Repsol. La métrica principal es el promedio de <code>|e|</code> durante todo el plazo.</p>
+      <div class="table-wrap">
+        <table>
+          <caption>Resultados de la evaluación emparejada</caption>
+          <thead><tr><th scope="col">Política</th><th scope="col">Desvío medio (pp)</th><th scope="col">Desvío medio (títulos)</th><th scope="col">Órdenes completas</th><th scope="col">Tiempo usado</th><th scope="col">CV de separación</th><th scope="col">Slippage (pb)</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">DDQN ejercicio 2</th><td class="num">0,544</td><td class="num">0,259</td><td class="num">100 %</td><td class="num">98,928 %</td><td class="num">0,041</td><td class="num">2,269</td></tr>
+            <tr><th scope="row">TWAP del enunciado</th><td class="num">0,852</td><td class="num">0,408</td><td class="num">100 %</td><td class="num">98,225 %</td><td class="num">0,040</td><td class="num">2,290</td></tr>
+            <tr><th scope="row">TWAP de redondeo</th><td class="num">0,521</td><td class="num">0,250</td><td class="num">100 %</td><td class="num">99,049 %</td><td class="num">0,040</td><td class="num">2,274</td></tr>
+            <tr><th scope="row">DDQN ajustado del ejercicio 1</th><td class="num">27,913</td><td class="num">13,844</td><td class="num">100 %</td><td class="num">81,295 %</td><td class="num">5,548</td><td class="num">2,384</td></tr>
+            <tr><th scope="row">Aleatoria</th><td class="num">4,419</td><td class="num">2,139</td><td class="num">100 %</td><td class="num">98,166 %</td><td class="num">0,944</td><td class="num">2,061</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Un CV pequeño indica intervalos de compra similares. El DDQN ajustado del ejercicio 1 difiere del DDQN básico del <a href="ejercicios/ej1_execution_lab.ipynb">notebook principal</a>. El ajustado espera y compra tarde. El básico concentra las compras al comienzo. En esta comparación cambiaron tanto el objetivo como decisiones del entrenamiento.</p>
+      <figure class="notebook-figure">
+        <a href="images/notebooks/ej2-policy.png" aria-label="Abrir imagen a tamaño original. Mapa de decisiones de dos DDQN. Con recompensa de precio la frontera es casi vertical. Con recompensa de calendario sigue la diagonal."><img src="images/notebooks/ej2-policy.png" width="1090" height="470" alt="Mapa de decisiones de dos DDQN. Con recompensa de precio la frontera es casi vertical. Con recompensa de calendario sigue la diagonal." loading="lazy" decoding="async"></a><span class="sr-only">Salida de ej2_twap.ipynb, celda 37.</span>
+        <figcaption>Mapa de la política. La región azul indica compra y el tiempo restante disminuye de izquierda a derecha. La frontera aprendida queda en promedio 0,0070 por encima de la diagonal en fracción de la orden (0,70 pp). Para tamaños de 30 a 75 títulos, el desplazamiento asociado a medio título cambia con el tamaño, una variable que la red no recibe.</figcaption>
+      </figure>
+      <details>
+        <summary>Ver un episodio y cuatro combinaciones de duración y ritmo</summary>
+        <figure class="notebook-figure">
+          <a href="images/notebooks/ej2-example.png" aria-label="Abrir imagen a tamaño original. Episodio del DDQN con VWAP y precios en el panel superior y ejecución acumulada en el inferior."><img src="images/notebooks/ej2-example.png" width="1236" height="860" alt="Episodio del DDQN con VWAP y precios en el panel superior y ejecución acumulada en el inferior." loading="lazy" decoding="async"></a><span class="sr-only">Salida de ej2_twap.ipynb, celda 29.</span>
+          <figcaption>Primera orden del panel de evaluación. Arriba, compara el precio medio del agente con el VWAP y el precio medio de las cotizaciones. Abajo, el agente reparte las compras de forma regular, aunque el volumen de mercado varía.</figcaption>
+        </figure>
+        <figure class="notebook-figure">
+          <a href="images/notebooks/ej2-variety.png" aria-label="Abrir imagen a tamaño original. Cuatro órdenes con distintas fechas, horas, duraciones y ritmos. El DDQN y el TWAP siguen el plan en las cuatro."><img src="images/notebooks/ej2-variety.png" width="1487" height="370" alt="Cuatro órdenes con distintas fechas, horas, duraciones y ritmos. El DDQN y el TWAP siguen el plan en las cuatro." loading="lazy" decoding="async"></a><span class="sr-only">Salida de ej2_twap.ipynb, celda 31.</span>
+          <figcaption>Cuatro órdenes seleccionadas por plazo corto o largo y ritmo lento o rápido. Las trayectorias del DDQN y del TWAP se mantienen cerca del plan continuo en los cuatro casos.</figcaption>
+        </figure>
+      </details>
+      <details>
+        <summary>Ampliar los escalones y comparar los 150 episodios</summary>
+        <figure class="notebook-figure">
+          <a href="images/notebooks/ej2-saw.png" aria-label="Abrir imagen a tamaño original. Desvío en títulos durante los primeros 80 pasos. Las compras de un título producen saltos periódicos."><img src="images/notebooks/ej2-saw.png" width="1006" height="341" alt="Desvío en títulos durante los primeros 80 pasos. Las compras de un título producen saltos periódicos." loading="lazy" decoding="async"></a><span class="sr-only">Salida de ej2_twap.ipynb, celda 33.</span>
+          <figcaption>Las hijas de un título producen un diente de sierra. El TWAP del enunciado opera más adelantado y el redondeo se mueve alrededor de cero. El agente aprendido sigue de cerca este último.</figcaption>
+        </figure>
+        <figure class="notebook-figure">
+          <a href="images/notebooks/ej2-robustness.png" aria-label="Abrir imagen a tamaño original. Desvío medio respecto al plan por duración, tamaño de la orden y hora de inicio para tres políticas."><img src="images/notebooks/ej2-robustness.png" width="1390" height="330" alt="Desvío medio respecto al plan por duración, tamaño de la orden y hora de inicio para tres políticas." loading="lazy" decoding="async"></a><span class="sr-only">Salida de ej2_twap.ipynb, celda 35.</span>
+          <figcaption>Un punto por episodio y política. El error expresado en pp tiende a ser mayor en órdenes pequeñas porque cada título representa una fracción mayor. Los resultados corresponden a duraciones y tamaños del panel evaluado.</figcaption>
+        </figure>
+      </details>
+      <details>
+        <summary>Comparar el precio pagado con el TWAP del enunciado</summary>
+        <figure class="notebook-figure">
+          <a href="images/notebooks/ej2-slippage.png" aria-label="Abrir imagen a tamaño original. Dispersión del slippage del DDQN frente al del TWAP, concentrada sobre la línea de igualdad."><img src="images/notebooks/ej2-slippage.png" width="475" height="434" alt="Dispersión del slippage del DDQN frente al del TWAP, concentrada sobre la línea de igualdad." loading="lazy" decoding="async"></a><span class="sr-only">Salida de ej2_twap.ipynb, celda 40.</span>
+          <figcaption>La correlación entre los costes por episodio es 0,9954. El DDQN paga en promedio 0,021 pb menos, con un intervalo de confianza del 95 % de ±0,061 pb alrededor de esa diferencia. En este panel, los precios de ejecución son muy parecidos.</figcaption>
+        </figure>
+      </details>
+    </article>
+
+    <article class="panel">
+      <h3>Por qué se usan γ = 0,5, buffer de 50.000 y penalización hasta el plazo</h3>
+      <p>Cada variante se entrenó durante 300 episodios con tres semillas y se evaluó sin exploración. Las curvas muestran la mediana y el rango de las ejecuciones. Un valor menor de desvío indica mayor cercanía al calendario.</p>
+      <details>
+        <summary>Descuento γ · el deterioro se hace visible desde 0,95</summary>
+        <div class="table-wrap">
+          <table>
+            <caption>Barrido de descuento, promedio de tres semillas</caption>
+            <thead><tr><th scope="col">γ</th><th scope="col">Desvío medio (pp)</th><th scope="col">Órdenes completas</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">0</th><td class="num">0,542</td><td class="num">100 %</td></tr>
+              <tr><th scope="row">0,5</th><td class="num">0,545</td><td class="num">100 %</td></tr>
+              <tr><th scope="row">0,9</th><td class="num">0,550</td><td class="num">100 %</td></tr>
+              <tr><th scope="row">0,95</th><td class="num">0,584</td><td class="num">69,333 %</td></tr>
+              <tr><th scope="row">0,99</th><td class="num">25,316</td><td class="num">66,667 %</td></tr>
+              <tr><th scope="row">0,999</th><td class="num">48,406</td><td class="num">33,333 %</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <figure class="notebook-figure">
+          <a href="images/notebooks/ej2-gamma.png" aria-label="Abrir imagen a tamaño original. Curvas de desvío durante el entrenamiento para seis factores de descuento."><img src="images/notebooks/ej2-gamma.png" width="1146" height="372" alt="Curvas de desvío durante el entrenamiento para seis factores de descuento." loading="lazy" decoding="async"></a><span class="sr-only">Salida de ej2_twap.ipynb, celda 43.</span>
+          <figcaption>Las curvas de γ entre 0 y 0,9 llegan cerca del TWAP de redondeo. El entrenamiento escoge γ = 0,5 porque la recompensa informa del efecto de cada acción en el mismo paso.</figcaption>
+        </figure>
+      </details>
+      <details>
+        <summary>Buffer · cuántas experiencias conviene conservar</summary>
+        <div class="table-wrap">
+          <table>
+            <caption>Barrido de capacidad del buffer</caption>
+            <thead><tr><th scope="col">Experiencias</th><th scope="col">Desvío medio (pp)</th><th scope="col">Peor semilla (pp)</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">5.000</th><td class="num">0,583</td><td class="num">0,650</td></tr>
+              <tr><th scope="row">50.000</th><td class="num">0,545</td><td class="num">0,563</td></tr>
+              <tr><th scope="row">150.000</th><td class="num">0,536</td><td class="num">0,538</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <figure class="notebook-figure">
+          <a href="images/notebooks/ej2-buffer.png" aria-label="Abrir imagen a tamaño original. Curvas de aprendizaje para buffers de 5.000, 50.000 y 150.000 transiciones."><img src="images/notebooks/ej2-buffer.png" width="1192" height="342" alt="Curvas de aprendizaje para buffers de 5.000, 50.000 y 150.000 transiciones." loading="lazy" decoding="async"></a><span class="sr-only">Salida de ej2_twap.ipynb, celda 45.</span>
+          <figcaption>El buffer elegido cubre aproximadamente 100 episodios de 500 pasos. El de 150.000 mejora la media 0,009 pp en estas tres semillas.</figcaption>
+        </figure>
+      </details>
+      <details>
+        <summary>Cierre temprano · efecto de cobrar el desvío hasta el vencimiento</summary>
+        <div class="table-wrap">
+          <table>
+            <caption>Desvío medio (pp) con y sin la penalización restante</caption>
+            <thead><tr><th scope="col">γ</th><th scope="col">Con penalización</th><th scope="col">Sin penalización</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">0,5</th><td class="num">0,545</td><td class="num">0,547</td></tr>
+              <tr><th scope="row">0,9</th><td class="num">0,550</td><td class="num">0,769</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <figure class="notebook-figure">
+          <a href="images/notebooks/ej2-tail.png" aria-label="Abrir imagen a tamaño original. Curvas de aprendizaje con γ igual a 0,9 con y sin penalización del resto del plazo."><img src="images/notebooks/ej2-tail.png" width="1101" height="342" alt="Curvas de aprendizaje con γ igual a 0,9 con y sin penalización del resto del plazo." loading="lazy" decoding="async"></a><span class="sr-only">Salida de ej2_twap.ipynb, celda 47.</span>
+          <figcaption>La diferencia crece con γ = 0,9. Mantener la penalización evita que acabar antes de tiempo elimine el coste de adelantarse al plan.</figcaption>
+        </figure>
+      </details>
+    </article>
+
+    <article class="panel">
+      <h3>Otra señal · medir cuánto empeora la acción elegida</h3>
+      <p>El apéndice compara la recompensa directa con una recompensa diferencial que resta el menor error alcanzable en ese paso y añade una penalización pequeña por distancia al plan. La comparación usa los pesos publicados de dos entrenamientos con diferentes hiperparámetros, presupuestos y reglas de primera compra.</p>
+      <div class="table-wrap">
+        <table>
+          <caption>Comparación del apéndice en 150 órdenes emparejadas</caption>
+          <thead><tr><th scope="col">DDQN</th><th scope="col">Órdenes completas</th><th scope="col">Desvío medio (pp)</th><th scope="col">Peor desvío medio por orden (pp)</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Recompensa diferencial</th><td class="num">150 de 150</td><td class="num">0,546</td><td class="num">0,833</td></tr>
+            <tr><th scope="row">Recompensa directa</th><td class="num">150 de 150</td><td class="num">0,535</td><td class="num">0,797</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="notebook-figure">
+        <a href="images/notebooks/ej2-differential.png" aria-label="Abrir imagen a tamaño original. Recompensas directa y diferencial en la primera orden del panel, con una ampliación del comienzo."><img src="images/notebooks/ej2-differential.png" width="1111" height="341" alt="Recompensas directa y diferencial en la primera orden del panel, con una ampliación del comienzo." loading="lazy" decoding="async"></a><span class="sr-only">Salida de ej2_twap.ipynb, celda 51.</span>
+        <figcaption>Las dos políticas siguen de cerca el plan en la primera orden del panel. La ampliación permite distinguir las compras individuales de cada agente. Se eligió la recompensa directa por la sencillez de su penalización y el alcance de su calibración.</figcaption>
+      </figure>
+    </article>
+
+    <details class="panel">
+      <summary>Consultar las salidas de texto · ejercicio 2</summary>
+      <p class="small">Texto y tablas de la ejecución guardada, agrupados por posición de celda en el cuaderno.</p>
+      <div class="notebook-output" role="region" tabindex="0" aria-label="Salidas de texto de ejercicio 2"><pre>Celda 3
+train: 60 días 2018-01-02 → 2018-03-26
+
+Celda 12
+                  retorno  |e| medio (pp)  |e| máx (pp)  |d| medio (títulos)  % completas  % tiempo usado  CV separación  slippage (pb)
+TWAP enunciado   -413.214           0.852         2.695                0.408      100.000          98.225          0.040          2.290
+TWAP redondeo    -254.692           0.521         1.467                0.250      100.000          99.049          0.040          2.274
+Aleatorio      -2,161.120           4.419        23.100                2.139      100.000          98.166          0.944          2.061
+
+Celda 15
+steps: 493 | recompensas idénticas con otros precios: True
+
+Celda 17
+intervalo 5–95 % de d: [-4.3  4.4] títulos | steps fuera de ±0,5 títulos: 84 %
+
+Celda 22
+episodio   20 | ε 0.87 | |d| medio 25.53 | |e| medio 50.10 pp | completas 0%
+episodio   40 | ε 0.75 | |d| medio 25.53 | |e| medio 50.10 pp | completas 0%
+episodio   60 | ε 0.62 | |d| medio 1.74 | |e| medio 3.37 pp | completas 0%
+episodio   80 | ε 0.49 | |d| medio 0.57 | |e| medio 1.10 pp | completas 0%
+episodio  100 | ε 0.37 | |d| medio 0.32 | |e| medio 0.63 pp | completas 60%
+episodio  120 | ε 0.24 | |d| medio 0.27 | |e| medio 0.56 pp | completas 100%
+episodio  140 | ε 0.11 | |d| medio 0.27 | |e| medio 0.57 pp | completas 100%
+episodio  160 | ε 0.05 | |d| medio 0.30 | |e| medio 0.64 pp | completas 100%
+episodio  180 | ε 0.05 | |d| medio 0.26 | |e| medio 0.54 pp | completas 100%
+episodio  200 | ε 0.05 | |d| medio 0.26 | |e| medio 0.55 pp | completas 100%
+episodio  220 | ε 0.05 | |d| medio 0.26 | |e| medio 0.55 pp | completas 100%
+episodio  240 | ε 0.05 | |d| medio 0.26 | |e| medio 0.54 pp | completas 100%
+episodio  260 | ε 0.05 | |d| medio 0.26 | |e| medio 0.54 pp | completas 100%
+episodio  280 | ε 0.05 | |d| medio 0.28 | |e| medio 0.58 pp | completas 100%
+episodio  300 | ε 0.05 | |d| medio 0.26 | |e| medio 0.55 pp | completas 100%
+300 episodios en 60 s.
+
+Celda 26
+                        retorno  |e| medio (pp)  |e| máx (pp)  |d| medio (títulos)  % completas  % tiempo usado  CV separación  slippage (pb)
+DDQN ej. 2             -264.775           0.544         2.025                0.259      100.000          98.928          0.041          2.269
+TWAP enunciado         -413.214           0.852         2.695                0.408      100.000          98.225          0.040          2.290
+TWAP redondeo          -254.692           0.521         1.467                0.250      100.000          99.049          0.040          2.274
+DDQN ej. 1 (precio) -13,036.415          27.913        64.354               13.844      100.000          81.295          5.548          2.384
+Aleatorio            -2,161.120           4.419        23.100                2.139      100.000          98.166          0.944          2.061
+
+Celda 37
+frontera aprendida − diagonal: media +0.0070, rango [+0.0070, +0.0070] (en fracción de la orden)
+el redondeo exacto estaría en +0,5/V: entre +0.0067 (V = 75) y +0.0167 (V = 30)
+
+Celda 40
+correlación 0.9954 | diferencia media -0.021 pb (IC 95 % ±0.061) | |diferencia| máxima 1.34 pb
+
+Celda 43
+       |e| medio (pp)  |e| medio (desv. semillas)  |e| medio (peor semilla)  |e| máx (pp)  % completas  % tiempo usado  CV separación
+gamma
+0.000           0.542                       0.007                     0.550         2.011      100.000           0.991          0.041
+0.500           0.545                       0.016                     0.563         2.161      100.000           0.989          0.041
+0.900           0.550                       0.013                     0.563         2.257      100.000           0.989          0.042
+0.950           0.584                       0.014                     0.593         2.346       69.333           0.996          0.050
+0.990          25.316                      22.173                    50.102       100.000       66.667           0.929          0.508
+0.999          48.406                       2.937                    50.102       100.000       33.333           0.700          0.000
+
+Celda 45
+             |e| medio (pp)  |e| medio (desv. semillas)  |e| medio (peor semilla)  |e| máx (pp)  % completas  % tiempo usado  CV separación
+buffer_size
+5000                  0.583                       0.060                     0.650         2.449      100.000           0.990          0.041
+50000                 0.545                       0.016                     0.563         2.161      100.000           0.989          0.041
+150000                0.536                       0.002                     0.538         1.929      100.000           0.990          0.041
+
+Celda 47
+                   |e| medio (pp)  |e| medio (desv. semillas)  |e| medio (peor semilla)  |e| máx (pp)  % completas  % tiempo usado  CV separación
+gamma tail_reward
+0.500 False                 0.547                       0.005                     0.552         2.092      100.000           0.991          0.041
+      True                  0.545                       0.016                     0.563         2.161      100.000           0.989          0.041
+0.900 False                 0.769                       0.188                     0.932         3.810      100.000           0.981          0.070
+      True                  0.550                       0.013                     0.563         2.257      100.000           0.989          0.042
+
+Celda 51
+                    Órdenes  Completas  MAE medio (pp)  Peor MAE por orden (pp)
+policy
+DDQN · diferencial      150        150           0.546                    0.833
+DDQN · directa          150        150           0.535                    0.797</pre></div>
+    </details>
   </div>
 </section>
 
 <section id="entorno" aria-labelledby="entorno-title">
-  <header class="section-head"><div><span class="tag">02 / Entorno y datos</span><h2 id="entorno-title">De una sesión a una decisión</h2></div><p>La orden madre fija el volumen y el plazo. Una compra agresiva envía una hija de un título. El simulador supone impacto y costes de transacción nulos.</p></header>
+  <header class="section-head"><div><h2 id="entorno-title">De una sesión a una decisión</h2></div><p>La <button class="term" type="button" data-concept="orden">orden madre</button> fija el volumen y el plazo. Una compra agresiva envía una hija de un título. El simulador supone impacto y costes de transacción nulos.</p></header>
   <div class="grid-2">
     <article class="panel">
       <h3>Recorta un episodio dentro de un día</h3>
       <p>Repsol o Santander, uno basta. La estructura es <code>partición → día → DataFrame de fotos</code>. Cada día contiene fotos de 13:00 a 17:25 aproximadamente, con bid y ask de primer nivel, sus tamaños, último precio y volumen acumulado de sesión. Los ficheros opcionales amplían la profundidad del libro y aportan ejecuciones de mercado.</p>
       <div class="timeline" aria-label="Segmentos de una sesión, anchuras esquemáticas"><div>Lookback<br>60 fotos</div><div>Episodio<br>400–600 decisiones</div><div>Resto de<br>la sesión</div></div>
-      <p class="small"><code>episode_full</code> incluye el <i>lookback</i> de 5 min para calcular variables móviles desde el arranque. El agente puede actuar dentro de <code>episode</code>. El recorte necesita suficiente historial y debe caber en ese día.</p>
+      <p class="small"><code>episode_full</code> incluye el <button class="term" type="button" data-concept="lookback">lookback</button> de 5 min para calcular variables móviles desde el arranque. El agente puede actuar dentro de <code>episode</code>. El recorte necesita suficiente historial y debe caber en ese día.</p>
     </article>
     <article class="panel">
       <h3>Sigue el ciclo del notebook</h3>
@@ -192,22 +972,38 @@
         <button type="button" data-flow="0" aria-pressed="true">1. Parámetros</button><button type="button" data-flow="1" aria-pressed="false">2. Reset</button><button type="button" data-flow="2" aria-pressed="false">3. Acción</button><button type="button" data-flow="3" aria-pressed="false">4. Step</button><button type="button" data-flow="4" aria-pressed="false">5. Aprender</button>
       </div>
       <div id="flow-text" class="flow-text" aria-live="polite"><strong>Define T y Q.</strong> La plantilla sortea entre 400 y 600 pasos y una fracción cercana al 7,5–12,5 %. El producto, pasado a entero, fija los títulos de la orden madre.</div>
-      <p class="small">El cuaderno <code>execution_lab-step_by_step.ipynb</code> aísla las funciones de <code>BestExecutionEnv</code>. El principal las reúne y añade el entrenamiento. El agente incluido usa TensorFlow/Keras. El enunciado permite PyTorch o un método tabular.</p>
+      <p class="small">La plantilla <code>execution_lab-step_by_step.ipynb</code> aísla las funciones de <code>BestExecutionEnv</code>. El notebook resuelto del ejercicio 1 las reúne y añade el entrenamiento con TensorFlow/Keras. <a href="#ejercicio-1">Ver la resolución y su ejecución</a>.</p>
     </article>
   </div>
   <div class="grid-2" style="margin-top:1rem">
     <p class="callout"><strong>La escala del taller.</strong> Con 12 pasos por minuto, 400–600 pasos equivalen a <strong>33:20–50:00 min</strong>. Los 90–120 min de los apuntes ilustran otra duración posible y requerirían 1.080–1.440 pasos.</p>
     <p class="callout"><strong>Particiones.</strong> Los ficheros principales separan unos 60 días de 2018 para entrenar y dos bloques de unos 30 días de 2019. El ejercicio 2 permite mostrar ejemplos de entrenamiento. Para medir generalización, reserva días de test al ajustar parámetros.</p>
   </div>
+  <div class="grid-2" style="margin-top:1rem">
+    <article class="panel">
+      <h3>¿Qué necesita ver el agente?</h3>
+      <p>En un <button class="term" type="button" data-concept="mdp">proceso de decisión de Markov</button>, el estado y la acción contienen lo necesario para describir la distribución del siguiente estado y de la recompensa. El agente del taller observa dos fracciones. Cambia el vector y compara dos órdenes en el mismo punto relativo.</p>
+      <div class="control"><label for="state-view">Información disponible</label><select id="state-view"><option value="fractions">Tiempo y volumen restantes (%)</option><option value="order">Fracciones + horizonte T y tamaño Q</option></select></div>
+      <div class="markov-cases" aria-live="polite"><div><strong>Orden A · 400 pasos, 40 títulos</strong><p id="markov-a"></p></div><div><strong>Orden B · 600 pasos, 60 títulos</strong><p id="markov-b"></p></div></div>
+      <p id="markov-result" class="small" aria-live="polite"></p>
+    </article>
+    <article class="panel">
+      <h3>Elige la resolución y el espacio de acciones</h3>
+      <p>El <button class="term" type="button" data-concept="step">paso</button> define cuándo decide el agente. Puede ser temporal, activarse con un evento del libro o combinar ambos criterios. Aquí cada foto ofrece una oportunidad y las acciones son discretas: esperar o comprar un título al ask.</p>
+      <details><summary>¿Qué añadiría al estado para mejorar el precio?</summary><p>Separa variables privadas (volumen y tiempo pendientes) de señales externas (spread, profundidad, frecuencia de operaciones y retornos recientes). Normaliza con unidades comparables como puntos básicos, fracciones de la orden o liquidez respecto al tamaño de una hija. Calcula variables móviles con datos disponibles hasta la decisión.</p></details>
+      <details><summary>¿Cuándo aporta valor RL?</summary><p>Para imitar TWAP ya existe una regla. El ejercicio usa esa regla como referencia de aprendizaje. Una extensión permite elegir bajo incertidumbre y con consecuencias sobre las decisiones futuras: comprar ahora reduce inventario y cambia el margen que tendrás al acercarte al plazo. Un modelo supervisado también puede alimentar el estado, por ejemplo estimando la probabilidad de ejecución de una orden pasiva.</p></details>
+      <details><summary>Valida el entorno antes de entrenar</summary><p>Empieza con un día y una orden fija. Reproduce una política sencilla y comprueba los casos de fin de plazo, volumen completado y ausencia de volumen de mercado. Luego varía día, hora, T y Q. El notebook usa <code>done</code> para sus dos condiciones de fin. Si adaptas la API a Gymnasium, distingue el horizonte propio de la tarea de un corte externo al episodio.</p></details>
+    </article>
+  </div>
 </section>
 
 <section id="twap" aria-labelledby="twap-title">
-  <header class="section-head"><div><span class="tag">03 / Laboratorio de ejecución</span><h2 id="twap-title">Comprar o esperar</h2></div><p>Un TWAP reparte la cantidad a un ritmo uniforme en el tiempo. Mueve el plazo o el volumen, compara políticas e inspecciona una decisión concreta.</p></header>
+  <header class="section-head"><div><h2 id="twap-title">Comprar o esperar</h2></div><p>Un <button class="term" type="button" data-concept="twap">TWAP</button> reparte la cantidad a un ritmo uniforme en el tiempo. Mueve el plazo o el volumen, compara <button class="term" type="button" data-concept="policy">políticas</button> e inspecciona una decisión concreta.</p></header>
   <div class="panel lab">
     <aside aria-label="Controles del episodio">
       <div class="control"><div class="control-line"><label for="steps">Horizonte</label><output id="steps-out" for="steps"></output></div><input id="steps" type="range" min="12" max="1440" value="500"></div>
       <div class="control"><div class="control-line"><label for="ratio">Fracción de pasos de compra</label><output id="ratio-out" for="ratio"></output></div><input id="ratio" type="range" min="1" max="100" step="0.5" value="10"></div>
-      <div class="control"><label for="policy">Política que se dibuja</label><select id="policy"><option value="twap">TWAP de referencia</option><option value="front">Comprar cuanto antes</option><option value="late">Comprar al final</option><option value="random">Aleatoria con P(comprar) = Q/T</option><option value="sparse">Cada 15 pasos</option></select></div>
+      <div class="control"><label for="policy">Política que se dibuja</label><select id="policy"><option value="twap">TWAP didáctico (compra en igualdad)</option><option value="strict">TWAP de los notebooks (compra si va por detrás)</option><option value="rounded">TWAP de redondeo (ejercicio 2)</option><option value="front">Comprar cuanto antes</option><option value="late">Comprar al final</option><option value="random">Aleatoria con P(comprar) = Q/T</option><option value="sparse">Cada 15 pasos</option></select></div>
       <div class="buttons" aria-label="Ejemplos de horizonte y volumen"><button type="button" data-preset="500,10">500 / 50</button><button type="button" data-preset="720,50">720 / 360</button><button type="button" data-preset="720,100">720 / 720</button><button type="button" data-preset="24,25">24 / 6</button></div>
       <p id="cadence" class="callout small"></p>
     </aside>
@@ -215,7 +1011,7 @@
       <svg id="twap-chart" class="chart" role="img" aria-label="Trayectoria de ejecución acumulada, plan lineal y barras de compra"></svg>
       <ul class="legend" aria-label="Leyenda"><li><i class="key plan"></i>Plan lineal</li><li><i class="key"></i>Política elegida</li><li><i class="key marks"></i>Una hija</li><li><i class="key blue"></i>Paso inspeccionado</li></ul>
       <div class="metrics" id="episode-metrics" aria-live="polite"><div><span>Ejecutados</span><strong id="completed"></strong></div><div><span>Fin del episodio</span><strong id="end-step"></strong></div><div><span>Desvío medio del plan</span><strong id="mae"></strong></div></div>
-      <figcaption>Desvío medio absoluto en títulos frente a la diagonal, sobre todo el plazo planificado. Si el agente termina pronto, la curva se queda plana hasta el plazo para poder comparar ritmos.</figcaption>
+      <figcaption>Desvío absoluto medio frente a la diagonal, sobre todo el plazo planificado. Si el agente termina pronto, la curva se queda plana hasta el plazo para poder comparar ritmos.</figcaption>
     </figure>
   </div>
   <div class="grid-2" style="margin-top:1rem">
@@ -223,30 +1019,43 @@
       <h3>Inspecciona el estado antes de actuar</h3>
       <div class="control-line"><label for="at-step">Paso de la trayectoria</label><output id="at-step-out" for="at-step"></output></div><input id="at-step" type="range" min="1" max="500" value="51">
       <div id="step-status" class="formula" aria-live="polite"></div>
-      <p>Si la fracción de <strong>volumen pendiente</strong> supera a la de <strong>tiempo pendiente</strong>, vas por detrás. Si son iguales, estás en el plan. En este TWAP de ejemplo se compra si estás igual o por detrás, y se espera si vas por delante.</p>
-      <p class="small">Una tabla Q de 2 × 2 puede aproximar la idea con dos estados y dos acciones. El corte coherente con esta convención es <em>por delante</em> frente a <em>en plan o por detrás</em>. Al agrupar así se pierde la magnitud del desvío y la cercanía al plazo.</p>
+      <p>Si la fracción de <strong>volumen pendiente</strong> supera a la de <strong>tiempo pendiente</strong>, vas por detrás. En igualdad, la política didáctica compra y la política de referencia de los notebooks espera. El TWAP de redondeo escoge la acción que deja el acumulado más cerca de la diagonal después de avanzar el reloj.</p>
+      <p class="small">Una <button class="term" type="button" data-concept="tabular">tabla Q de 2 × 2</button> puede aproximar la idea con dos estados y dos acciones. El corte coherente con esta convención es <em>por delante</em> frente a <em>en plan o por detrás</em>. Al agrupar así se pierde la magnitud del desvío y la cercanía al plazo.</p>
     </article>
     <article class="panel">
       <h3>Puntúa las dos acciones</h3>
+      <p class="small" style="margin-bottom:.7rem">Compara una <button class="term" type="button" data-concept="shaping">señal por paso</button> con una penalización al cierre.</p>
       <div class="controls">
-        <div class="control"><label for="reward">Recompensa didáctica</label><select id="reward"><option value="rule">Coincidir con la regla TWAP</option><option value="track">Penalizar distancia a la diagonal</option><option value="finish">Penalizar solo lo pendiente al final</option></select></div>
-        <div class="control"><div class="control-line"><label for="lambda">Penalización por título pendiente (λ)</label><output id="lambda-out" for="lambda"></output></div><input id="lambda" type="range" min="0" max="5" value="2" step="0.25"></div>
+        <div class="control"><label for="reward">Diseño de recompensa</label><select id="reward"><option value="rule">Coincidir con la regla didáctica</option><option value="track">Distancia a la diagonal en títulos</option><option value="notebook">Distancia en pp (ejercicio 2)</option><option value="finish">Penalizar solo lo pendiente al final</option></select></div>
+        <div class="control" id="lambda-control"><div class="control-line"><label for="lambda">Penalización por título pendiente (λ)</label><output id="lambda-out" for="lambda"></output></div><input id="lambda" type="range" min="0" max="5" value="2" step="0.25"></div>
+        <div class="control" id="tail-control" hidden><div class="control-line"><label for="tail-gamma">Descuento de los pasos restantes (γ)</label><output id="tail-gamma-out" for="tail-gamma"></output></div><input id="tail-gamma" type="range" min="0" max="1" value="0.5" step="0.05"></div>
       </div>
       <p id="reward-formula" class="formula"></p>
       <div class="table-wrap"><table><thead><tr><th scope="col">Acción</th><th scope="col">Tras actuar</th><th scope="col">Recompensa</th></tr></thead><tbody id="reward-rows"></tbody></table></div>
       <p id="reward-insight" class="small" aria-live="polite" style="margin-top:.5rem"></p>
     </article>
   </div>
-  <p class="callout" style="margin-top:1rem"><strong>Prueba rápida.</strong> Usa 24 pasos y 6 títulos. Compara «Comprar cuanto antes» con TWAP. Cambia a «Penalizar solo lo pendiente al final» y comprueba qué señal recibe el agente durante el episodio. La tabla puntúa un paso de la política seleccionada. El entrenamiento usa retornos que incluyen recompensas futuras.</p>
+  <p class="callout" style="margin-top:1rem"><strong>Prueba rápida.</strong> Usa 24 pasos y 6 títulos. Compara «Comprar cuanto antes» con TWAP. Selecciona «Distancia en pp» e inspecciona la última compra. La tabla mostrará el coste de completar antes del plazo. <a href="#ejercicio-2">Ver cómo lo comprueba el notebook</a>.</p>
   <details style="margin-top:1rem"><summary>De la recompensa de un paso al comportamiento aprendido</summary><p>Estos controles calculan la señal que produciría cada acción en un estado. Para entrenar, el agente acumula experiencias e intenta maximizar el retorno esperado. La recompensa por coincidir con la regla le da una referencia explícita. La penalización de distancia expresa el objetivo de seguimiento con otra convención de redondeo. La recompensa terminal añade el coste del volumen pendiente. La escala de λ y γ cambia el compromiso entre ritmo y finalización, y exige comprobar trayectorias completas.</p><p>En el notebook, <code>reset</code> puede precalcular el VWAP de todo el episodio porque el mercado se reproduce sin impacto. Esa referencia sirve para evaluar y, si se decide así, para construir la recompensa. El estado y la política durante la ejecución deben conservar la información disponible en el instante de decidir.</p></details>
 </section>
 
 <section id="aprendizaje" aria-labelledby="aprendizaje-title">
-  <header class="section-head"><div><span class="tag">04 / Entrenamiento</span><h2 id="aprendizaje-title">Cuándo explorar y qué recordar</h2></div><p>Q(s, a) estima el retorno esperado al tomar una acción en un estado y seguir la política. ε controla la exploración, γ pesa las recompensas futuras y α regula las actualizaciones.</p></header>
+  <header class="section-head"><div><h2 id="aprendizaje-title">Cómo aprende el agente</h2></div><p><button class="term" type="button" data-concept="values">Q(s, a)</button> estima el <button class="term" type="button" data-concept="return">retorno</button> esperado al tomar una acción en un estado y seguir la política. ε controla la exploración, γ pesa las recompensas futuras y α regula las actualizaciones.</p></header>
   <div class="stack">
     <article class="panel">
+      <h3>Actualiza una celda Q con una transición</h3>
+      <p>En este ejemplo de compra, la celda <code>Q(s, comprar)</code> vale 0,40 y la recompensa inmediata es +0,05. Si el episodio continúa, el agente estima el valor del estado siguiente. <a href="#gamma">Cambia γ</a> o <a href="#alpha">cambia α</a> en las figuras de abajo para modificar el cálculo.</p>
+      <div class="controls">
+        <div class="control"><div class="control-line"><label for="td-method">Método</label><button class="term small" type="button" data-concept="td">¿Qué es TD?</button></div><select id="td-method"><option value="q">Q-learning</option><option value="sarsa">SARSA</option><option value="expected">Expected SARSA</option></select></div>
+        <div class="control"><label for="td-next">Siguiente acción observada</label><select id="td-next"><option value="wait">Esperar por exploración</option><option value="buy">Comprar</option><option value="terminal">Fin del episodio</option></select></div>
+      </div>
+      <div id="td-readout" class="formula" aria-live="polite"></div>
+      <p id="td-explanation" class="small"></p>
+      <details><summary>Montecarlo, programación dinámica y diferencias temporales</summary><p>Montecarlo usa el retorno observado al terminar la trayectoria. La programación dinámica promedia transiciones y recompensas según un modelo conocido. TD combina la recompensa de una transición con una estimación del futuro. Es la idea que emplea el agente del taller.</p></details>
+    </article>
+    <article class="panel">
       <h3>ε por calendario frente a ε por progreso</h3>
-      <p>En la rama de exploración el agente muestrea una acción. Si esa rama compra con probabilidad <em>p</em> y la acción preferida es esperar, la probabilidad total de comprar es <em>ε · p</em>. El ejemplo del repositorio fuerza la primera compra del episodio.</p>
+      <p>En <button class="term" type="button" data-concept="epsilon">ε-greedy</button> el agente muestrea una acción en la rama de exploración. Si esa rama compra con probabilidad <em>p</em> y la acción preferida es esperar, la probabilidad total de comprar es <em>ε · p</em>. El ejemplo del repositorio fuerza la primera compra del episodio.</p>
       <div class="controls">
         <div class="control"><label for="progress">Trayectoria de evaluación simulada</label><select id="progress"><option value="steady">Mejora sostenida</option><option value="stall">Mejora inicial y meseta</option><option value="noise">Sin mejora sostenida</option></select></div>
         <div class="control"><div class="control-line"><label for="threshold">Mejora mínima (puntos)</label><output id="threshold-out" for="threshold"></output></div><input id="threshold" type="range" min="2" max="20" step="1" value="8"></div>
@@ -257,18 +1066,20 @@
         <ul class="legend" aria-label="Leyenda"><li><i class="key blue"></i>Puntuación de evaluación</li><li><i class="key"></i>ε por progreso</li><li><i class="key rust"></i>ε por calendario</li></ul>
         <figcaption id="eps-caption" aria-live="polite"></figcaption>
       </figure>
-      <p class="small" style="margin-top:.65rem">Ejemplo de métrica para el ejercicio 3: evalúa la política sin exploración en un conjunto fijo de episodios. Prioriza que complete la orden y luego que reduzca el desvío TWAP. Aquí la puntuación es sintética y la regla exige dos evaluaciones consecutivas por encima del último hito más el umbral.</p>
+      <p class="small" style="margin-top:.65rem">Ejemplo de métrica para el ejercicio 3: evalúa la política sin exploración en un conjunto fijo de episodios. Prioriza que complete la orden y luego que reduzca el desvío TWAP. La puntuación de la figura es sintética. <a href="#ejercicio-2">Ver la evaluación guardada del ejercicio 2</a>.</p>
+      <details style="margin-top:.6rem"><summary>Cómo comprobar que la mejora se sostiene</summary><p>Guarda puntos de control y evalúalos con la misma batería de escenarios y ε = 0. Registra finalización, desvío y coste por separado. Repite con varias semillas y distintas horas y tamaños de orden. Si el mercado cambia, compara también por periodos. Un criterio de evaluación fijo permite distinguir progreso de una racha o un cambio en la exploración.</p></details>
+      <details><summary>Explorar según la cobertura</summary><p>Si usas una tabla Q, cuenta cuántas veces se visita cada pareja de estado y acción. Puedes favorecer las parejas poco vistas en la rama exploratoria o usar esos conteos junto con el indicador de mejora. Los estados con poco margen antes del cierre merecen seguimiento, porque la calidad de una política depende también de cómo actúa en situaciones poco frecuentes.</p></details>
     </article>
     <div class="grid-2">
       <article class="panel">
-        <h3>γ · ¿Cuánto cuenta el futuro?</h3>
+        <h3><button class="term" type="button" data-concept="gamma">γ</button> · ¿Cuánto cuenta el futuro?</h3>
         <div class="control-line"><label for="gamma">Descuento por paso</label><output id="gamma-out" for="gamma"></output></div><input id="gamma" type="range" min="0.9" max="1" step="0.001" value="0.99">
         <svg id="gamma-chart" class="chart medium" role="img" aria-label="Peso gamma elevado a la distancia en pasos"></svg>
         <p id="gamma-readout" class="formula" aria-live="polite"></p>
-        <p class="small">En tareas episódicas, γ puede tomar valores de 0 a 1. Aquí ampliamos visualmente el tramo alto. Una penalización al final puede pesar muy poco al comienzo de un episodio de 500 pasos. Compara 0,990 con 0,999.</p>
+        <p class="small">En tareas episódicas, γ puede tomar valores de 0 a 1. El control muestra el tramo alto. Compara 0,990 con 0,999. Para conservar una fracción <em>w</em> a <em>k</em> pasos, usa <code>γ = w^(1/k)</code>. Conservar el 50 % a 500 pasos requiere aproximadamente 0,9986.</p>
       </article>
       <article class="panel">
-        <h3>α · ¿Cuánto cambia un valor Q?</h3>
+        <h3><button class="term" type="button" data-concept="alpha">α</button> · ¿Cuánto cambia un valor Q?</h3>
         <div class="control-line"><label for="alpha">Tamaño de actualización tabular</label><output id="alpha-out" for="alpha"></output></div><input id="alpha" type="range" min="0.01" max="1" step="0.01" value="0.25">
         <svg id="alpha-chart" class="chart medium" role="img" aria-label="Actualización de un valor Q desde un valor anterior hacia un objetivo"></svg>
         <p id="alpha-readout" class="formula" aria-live="polite"></p>
@@ -276,7 +1087,7 @@
       </article>
     </div>
     <article class="panel">
-      <h3>Del replay buffer a Double DQN</h3>
+      <h3>Del <button class="term" type="button" data-concept="buffer">replay buffer</button> a <button class="term" type="button" data-concept="double">Double DQN</button></h3>
       <div class="mini-flow" aria-label="Flujo del entrenamiento"><span>Transición (s, a, r, s′, done)</span><b aria-hidden="true">→</b><span>Replay buffer</span><b aria-hidden="true">→</b><span>Mini-batch</span><b aria-hidden="true">→</b><span>Actualiza la red principal</span><b aria-hidden="true">→</b><span>Copia periódica a la red objetivo</span></div>
       <p>La red principal <strong>elige</strong> la mejor acción para el siguiente estado y la red objetivo <strong>estima</strong> su valor. El objetivo de entrenamiento suma esa estimación descontada a la recompensa inmediata. Si la transición es terminal, el objetivo es solo la recompensa.</p>
       <details style="margin-top:.6rem"><summary>Ver la actualización de Double DQN</summary><p class="formula">a* = argmax Q principal(s′, a)<br>y = r + γ · Q objetivo(s′, a*)<br>Si done = verdadero, y = r</p><p>La red aprende a acercar Q principal(s, a) a <em>y</em>. La pérdida mide la diferencia entre la predicción y ese objetivo. Para evaluar el ritmo del algoritmo, observa también las trayectorias de ejecución.</p></details>
@@ -288,13 +1099,33 @@
         <tr><th scope="row"><code>nepisodes</code> / <code>n_log</code></th><td>Presupuesto de episodios y frecuencia de registro. El ejercicio 3 permite mantener el presupuesto fijo.</td></tr>
         <tr><th scope="row"><code>epsilon</code> / <code>min_epsilon</code> / <code>epsilon_decay</code></th><td>Exploración inicial, suelo y magnitud del recorte clásico. En el ejercicio 3 cambia la condición que dispara el recorte.</td></tr>
       </tbody></table></div>
+      <details style="margin-top:.6rem"><summary>Qué experiencias conservar y qué cambia entre variantes</summary><p>Un buffer grande mezcla más sesiones pero retiene transiciones de políticas antiguas. Uno pequeño se actualiza rápido y puede quedar dominado por pocos días. El muestreo uniforme reduce la correlación entre pasos vecinos. El priorizado da más probabilidad a transiciones consideradas informativas y puede requerir corregir el sesgo de muestreo. El repo incluye siempre la experiencia más reciente. El llenado inicial puede usar una política aleatoria o una referencia como TWAP. Si usas solo la referencia, comprueba que se visitan otras acciones.</p><p>La tabla guarda un valor por pareja estado–acción. La aproximación funcional comparte parámetros entre estados y puede generalizar. La red objetivo estabiliza la señal de entrenamiento. Double DQN separa selección y valoración para reducir el sesgo del máximo. Dueling DQN cambia la arquitectura para estimar por separado el valor del estado y la ventaja relativa de cada acción.</p></details>
+      <div class="grid-2" style="margin-top:.55rem">
+        <div class="control"><label for="sample">Muestrea 4 de 12 transiciones</label><select id="sample"><option value="recent">Últimas 4 consecutivas</option><option value="uniform">Uniforme</option><option value="combined">Combinado con la última</option></select><button id="resample" type="button" style="margin-top:.55rem">Volver a muestrear</button></div>
+        <div><div id="buffer-track" class="buffer-track" role="img" aria-label="Transiciones del buffer y muestras seleccionadas"></div><p id="buffer-result" class="small" aria-live="polite"></p></div>
+      </div>
     </article>
   </div>
   <details style="margin-top:1rem"><summary>Tres caminos para el ejercicio opcional</summary><p><strong>Calidad de precio y dispersión.</strong> Añade al estado información del libro o de la tendencia y cambia la recompensa. Mide el coste de ejecución y su distribución entre episodios.</p><p><strong>Terminar cerca del 90 % del plazo.</strong> Define el instante objetivo y combina ritmo, finalización y volumen pendiente. El 90 % se refiere al tiempo consumido en la propuesta del enunciado.</p><p><strong>Entrenamiento adaptativo.</strong> Define una condición de parada basada en aprendizaje, guarda pesos y permite recuperar el entrenamiento. Otra opción de clase es cambiar la composición o capacidad del buffer y justificar qué experiencias interesa conservar.</p></details>
 </section>
 
 <section id="precio" aria-labelledby="precio-title">
-  <header class="section-head"><div><span class="tag">05 / Precios de ejecución</span><h2 id="precio-title">Entre dos fotos del libro</h2></div><p>La foto da una cotización en un instante. Para aproximar lo que pasó durante el intervalo necesitas fijar cómo se alinean el precio y el volumen.</p></header>
+  <header class="section-head"><div><h2 id="precio-title">Mercado, referencias y precio</h2></div><p>El taller replica el ritmo TWAP. Para una extensión, separa cómo repartes la orden de cómo mides el precio que has conseguido.</p></header>
+  <article class="panel" style="margin-bottom:1rem">
+    <h3>TWAP, VWAP y POV ante el mismo mercado</h3>
+    <p>La orden hipotética es de 100 títulos. TWAP sigue el reloj, <button class="term" type="button" data-concept="vwap-plan">VWAP como estrategia</button> usa un perfil de volumen previsto y <button class="term" type="button" data-concept="pov">POV</button> sigue lo negociado. Cambia la sesión para ver cómo responde cada plan.</p>
+    <div class="controls">
+      <div class="control"><label for="liquidity">Actividad observada</label><select id="liquidity"><option value="early">Pico de actividad al inicio</option><option value="late">Pico de actividad al cierre</option><option value="low">Sesión con poco volumen</option></select></div>
+      <div class="control"><div class="control-line"><label for="participation">Participación POV</label><output id="participation-out" for="participation"></output></div><input id="participation" type="range" min="1" max="25" value="10"></div>
+    </div>
+    <figure>
+      <svg id="bench-chart" class="chart" role="img" aria-label="Títulos acumulados según los tres planes de ejecución"></svg>
+      <ul class="legend" aria-label="Leyenda"><li><i class="key"></i>TWAP · tiempo</li><li><i class="key blue dashed"></i>VWAP · perfil esperado</li><li><i class="key rust"></i>POV · volumen observado</li></ul>
+      <figcaption id="bench-caption" aria-live="polite"></figcaption>
+    </figure>
+    <p class="small" style="margin-top:.65rem">Comparación didáctica en 12 intervalos. La estrategia VWAP mantiene un perfil previsto fijo con más actividad al cierre. El POV se representa por su objetivo acumulado tras observar cada intervalo. El ejemplo permite varias hijas por intervalo y supone que se pueden ejecutar sin impacto.</p>
+    <details style="margin-top:.6rem"><summary>Impacto, riesgo de ejecución y órdenes pasivas</summary><p>Con órdenes grandes, comprar rápido puede consumir liquidez del libro y encarecer el resto de la orden. Comprar despacio deja más inventario expuesto a cambios de precio y al riesgo de no completar. Una orden agresiva cruza el <button class="term" type="button" data-concept="spread">spread</button>. Una limitada pasiva puede conseguir mejor precio si encuentra contrapartida. Simular si se ejecuta requiere información sobre lo ocurrido entre decisiones y sobre la posición en cola.</p></details>
+  </article>
   <div class="grid-2">
     <article class="panel">
       <h3>Modelo de precio con latencia</h3>
@@ -315,19 +1146,20 @@
         <tr><th scope="row">13:00:10</th><td class="num">1.100</td><td class="num">80</td><td class="num">10,10 €</td></tr>
       </tbody></table></div>
       <p class="formula">VWAP mercado = (20 × 10,00 + 80 × 10,10) / 100 = 10,08 €</p>
-      <p>El VWAP del agente usa sus precios de compra y sus títulos ejecutados. Con hijas de 1, equivale a la media de sus compras. En una compra, <code>(VWAP agente − VWAP mercado) / VWAP mercado × 10.000</code> da el coste relativo en puntos básicos. Positivo significa que pagaste más.</p>
+      <p>El VWAP del agente usa sus precios de compra y sus títulos ejecutados. Con hijas de 1, equivale a la media de sus compras. Para la orden de compra, el <button class="term" type="button" data-concept="slippage">slippage</button> en puntos básicos es <code>(VWAP agente − VWAP mercado) / VWAP mercado × 10.000</code>. Un coste positivo indica que pagaste más.</p>
       <p class="small" style="margin-top:.65rem">El VWAP de mercado ayuda a medir calidad de precio. Para verificar el ritmo TWAP, compara la ejecución acumulada con la diagonal temporal, aunque el volumen de mercado se concentre en unos pocos intervalos.</p>
+      <details style="margin-top:.6rem"><summary>¿Y si uso el precio como recompensa?</summary><p>El VWAP de toda la ventana depende de precios y del volumen futuro del mercado. Puede ser un buen resultado final y dar una señal ruidosa para aprender cada acción. En una extensión puedes comparar un tramo local o la misma decisión frente a TWAP, y registrar por separado los términos de precio, seguimiento y volumen pendiente.</p></details>
     </article>
   </div>
 </section>
 
 <section id="repaso" aria-labelledby="repaso-title">
-  <header class="section-head"><div><span class="tag">06 / Antes de empezar</span><h2 id="repaso-title">Del gráfico al notebook</h2></div><p>Las simulaciones de esta guía ilustran mecanismos con datos de ejemplo. En la entrega, las trayectorias deben salir del agente ejecutado con los ficheros del taller.</p></header>
+  <header class="section-head"><div><h2 id="repaso-title">Del gráfico al notebook</h2></div><p>Usa el simulador para poner a prueba una intuición y consulta los dos ejercicios para contrastarla con las ejecuciones guardadas.</p></header>
   <div class="grid-2">
     <article class="panel">
       <h3>Qué comprobar en tus resultados</h3>
       <ol class="checks">
-        <li>El flujo <code>reset → act → step → replay → learn</code> llega al final y registra por qué terminó cada episodio.</li>
+      <li>El flujo <code>reset → act → step → replay → learn</code> llega al final y registra por qué terminó cada episodio. Si usas tabla Q, puedes actualizarla con cada transición.</li>
         <li>La política aprendida se acerca al TWAP determinista en varios días, horas, duraciones y tamaños de orden. Muestra acumulados, compras individuales y cantidad pendiente al cierre.</li>
         <li>Los descensos de ε coinciden con mejoras según tu criterio. Guarda y dibuja la métrica que los activa.</li>
         <li>Para el opcional, declara qué objetivo cambias y cómo medirás el resultado. Por ejemplo, dispersión de costes, porcentaje del plazo utilizado o estabilidad entre entrenamientos.</li>
@@ -339,11 +1171,17 @@
       <details><summary>Quedan 40 % del tiempo y 55 % del volumen. ¿Cómo vas?</summary><p>Vas por detrás. Ya has consumido el 60 % del tiempo y solo has comprado el 45 % de la orden. La regla de referencia compra si queda capacidad.</p></details>
       <details><summary>¿Qué ocurre si premias únicamente completar la orden?</summary><p>Una ejecución que completa en seguida y otra escalonada pueden recibir la misma señal terminal. Para aprender el ritmo hace falta distinguir sus trayectorias.</p></details>
       <details><summary>¿Qué significa «terminar al 90 %»?</summary><p>En el enunciado escrito, significa completar toda la orden cuando se ha consumido aproximadamente el 90 % del plazo. Tus apuntes recogen también la idea distinta de acabar con un 80–95 % del volumen ejecutado. Cada objetivo exige definir explícitamente su métrica.</p></details>
+      <details><summary>¿Por qué un POV puede dejar volumen pendiente?</summary><p>Con un POV del 10 % y 600 títulos negociados por el mercado, el objetivo acumulado del algoritmo es de 60 títulos. Completar 100 requiere cambiar la participación, ampliar el tiempo o aplicar una regla de cierre.</p></details>
+      <details><summary>¿Por qué evaluar con ε = 0?</summary><p>Para medir la política que se usaría al terminar el entrenamiento. Cambiar ε durante la evaluación altera la proporción de acciones aleatorias y dificulta atribuir una mejora al aprendizaje.</p></details>
     </article>
   </div>
 </section>
 </main>
-<footer class="shell"><p>Material de referencia · Apuntes de clase, <code>ejercicios_taller_rl.docx</code>, <code>workshop/execution_lab.ipynb</code>, <code>workshop/execution_lab-step_by_step.ipynb</code>, <code>src/agents/dqn.py</code> y <code>eda/01_EDA_datos.ipynb</code>.</p></footer>
+<footer class="shell"><p>Apuntes de clase · <code>20261106_B6_rl-practico.md</code> (diseño y entrenamiento) y <code>20261107_B6_rl-algoritmos-ejecucion.md</code> (mercado, referencias y práctica).</p><p>Material del taller · <code>ejercicios_taller_rl.docx</code>, <code>workshop/execution_lab.ipynb</code>, <code>workshop/execution_lab-step_by_step.ipynb</code>, <code>src/agents/dqn.py</code> y <code>eda/01_EDA_datos.ipynb</code>.</p></footer>
+<dialog id="concept-dialog" aria-labelledby="concept-title">
+  <div class="dialog-head"><h2 id="concept-title"></h2><form method="dialog"><button type="submit" autofocus>Cerrar</button></form></div>
+  <div id="concept-body" class="dialog-body"></div>
+</dialog>
 <noscript><p class="shell callout">Activa JavaScript para mover los controles y actualizar las figuras.</p></noscript>
 <script>
 'use strict';
@@ -352,7 +1190,61 @@
   const fmt = (value, digits = 0) => Number(value).toLocaleString('es-ES', {
     minimumFractionDigits: digits, maximumFractionDigits: digits
   });
-  const colors = { ink: '#142b32', muted: '#4f6367', grid: '#d5dfd9', teal: '#006c61', rust: '#a43d25', blue: '#39569a' };
+  const root = document.documentElement;
+  const themeControl = $('theme');
+  const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+  const colorTokens = { ink: '--ink', muted: '--muted', grid: '--line', teal: '--teal', rust: '--rust', blue: '--blue' };
+  const colors = {};
+  function readChartColors() {
+    const style = getComputedStyle(root);
+    for (const [key, token] of Object.entries(colorTokens)) colors[key] = style.getPropertyValue(token).trim();
+  }
+  const concepts = {
+    orden: ['Orden madre y órdenes hijas', 'La orden madre fija el encargo completo, por ejemplo comprar 50 títulos antes de un plazo. Una hija es una compra parcial que el algoritmo envía para ir completándolo.', 'En el taller cada hija compra un título. Comprar 50 títulos deja 50 marcas en el gráfico.', '07/11 · Fundamentos de ejecución'],
+    lookback: ['Lookback', 'Ventana de observaciones previas que permite calcular una característica desde el primer paso.', 'Con 60 fotos a intervalos de 5 s tienes 5 min previos para estimar el spread medio o un retorno reciente. La primera decisión sigue ocurriendo dentro del episodio.', '06/11 · Diseño de estados'],
+    mdp: ['Estado y propiedad de Markov', 'El estado resume la información que permite predecir, junto con la acción, la distribución de la transición y de la recompensa. Una característica puede resumir el pasado, como el retorno de los últimos 30 s.', 'Dos órdenes pueden tener el mismo porcentaje pendiente y pasar a porcentajes distintos tras comprar un título. Las fracciones guían la regla TWAP y el tamaño original ayuda a describir su dinámica.', '06/11 · Propiedad de Markov'],
+    step: ['Paso, transición y episodio', 'Un paso es una oportunidad de decidir. Una transición registra estado, acción, recompensa, estado siguiente y fin. Un episodio es la secuencia completa de una orden.', 'El episodio empieza con reset y termina cuando se ejecuta el volumen o se agota el plazo. El simulador puede observar eventos más frecuentes que las decisiones si el dato lo permite.', '06/11 · Diseño del paso y API del entorno'],
+    twap: ['TWAP como estrategia', 'Reparte la orden proporcionalmente al tiempo transcurrido. Con hijas enteras, la trayectoria es una escalera que aproxima una recta.', 'Con 500 pasos y 50 títulos, el ritmo de referencia es una compra cada 10 pasos, equivalente a 50 s.', '07/11 · Benchmarks clásicos'],
+    policy: ['Política π', 'Regla que asigna una acción o una probabilidad a cada acción según el estado. Una política greedy elige la acción con mayor valor Q estimado.', 'La política TWAP es determinista. Durante el entrenamiento, ε-greedy introduce decisiones aleatorias para generar experiencia con otras acciones.', '06/11 · Valores y política'],
+    tabular: ['Tabla Q y discretización', 'Cada fila representa un estado discreto y cada columna una acción. Aprender consiste en actualizar los valores con nuevas transiciones.', 'Agrupar por delante y en plan o por detrás da dos filas para comprar o esperar. Si importa cuánto queda hasta el plazo, puedes añadir rangos de tiempo o de desvío. Más filas requieren más visitas.', '06/11 · Diseño de estados y aproximación funcional'],
+    shaping: ['Recompensa intermedia y señal terminal', 'La recompensa terminal llega al finalizar. El reward shaping añade señales intermedias para guiar el comportamiento y puede cambiar qué trayectoria maximiza el retorno.', 'Penalizar solo lo pendiente valora completar. Añadir distancia al plan en cada paso distingue comprar todo pronto de repartirlo en el tiempo.', '06/11 · Objetivo y recompensas'],
+    values: ['Q(s, a) y V(s)', 'Q bajo una política estima el retorno esperado si primero tomas la acción a en s y después sigues esa política. V es el promedio de los Q de esa misma política, ponderado por la probabilidad con que elige cada acción.', 'Si una política compra el 75 % de las veces y sus Q estimados son 0,60 al comprar y 0,20 al esperar, entonces V = 0,75 × 0,60 + 0,25 × 0,20 = 0,50.', '06/11 · Valores, Q-valores y política'],
+    return: ['Recompensa y retorno', 'La recompensa r es la señal de un paso. El retorno G suma esa señal y las futuras, con los pesos 1, γ, γ² y así sucesivamente.', 'Una compra puede tener una buena recompensa local y dejar poco margen para seguir el plan. Q estima el efecto de la decisión sobre el resto del episodio.', '06/11 · Utilidad y descuento temporal'],
+    td: ['Diferencias temporales', 'Actualizan una estimación usando una transición y un valor futuro estimado. El error TD es la diferencia entre el objetivo y el valor actual.', 'Q-learning toma la mejor estimación siguiente aunque la política que actuó explorase. SARSA usa la siguiente acción observada. Expected SARSA promedia bajo la política de actuación.', '06/11 · Q-learning, SARSA y Expected SARSA'],
+    epsilon: ['Exploración ε-greedy', 'Con probabilidad ε muestreas en la rama exploratoria. El resto de veces eliges la acción de mayor Q. La rama aleatoria también puede elegir la acción greedy.', 'Para el ejercicio 3 puedes bajar ε si una política evaluada sin exploración mejora en un conjunto fijo de episodios.', '06/11 y 07/11 · Exploración y evaluación'],
+    gamma: ['Descuento γ', 'Una recompensa a k pasos pesa γ elevado a k. El descuento se aplica por paso, así que el efecto depende de cuánto dura un paso.', 'Con 500 pasos, γ = 0,99 conserva cerca del 0,66 % del peso de una señal a 500 pasos. Cambiar la resolución temporal requiere revisar este efecto.', '06/11 · Calibración de γ'],
+    alpha: ['Tasa de aprendizaje α', 'En una tabla Q, α pondera cuánto se mueve la celda hacia el objetivo. Una tasa alta reacciona rápido a cada transición. Una baja suaviza el ruido.', 'En un mercado cambiante, una tasa casi nula puede hacer costosa la adaptación. En Double DQN, α es la tasa con la que el optimizador modifica los pesos.', '06/11 · Tasa de aprendizaje y no estacionariedad'],
+    buffer: ['Replay buffer', 'Memoria de transiciones que permite entrenar con ejemplos de distintos momentos, reduciendo la dependencia de pasos consecutivos.', 'Un buffer que conserva 1.000 transiciones cubre aproximadamente dos episodios de 500 pasos si ambos agotan el plazo. Los cierres tempranos cambian la cobertura.', '06/11 y 07/11 · Replay buffer'],
+    double: ['Red objetivo y Double DQN', 'La red objetivo se actualiza con menos frecuencia para estabilizar el objetivo. En Double DQN, la principal selecciona la acción siguiente y la objetivo evalúa su valor.', 'Si la principal prefiere comprar, el objetivo usa el valor de comprar en la red objetivo, aunque esa red dé más valor a esperar.', '06/11 · Deep Q-learning'],
+    'vwap-plan': ['VWAP como estrategia y como métrica', 'La estrategia reparte la orden según un perfil esperado de actividad. La métrica es el precio medio de las operaciones ponderado por su volumen.', 'Puedes seguir un TWAP y medir el resultado frente al VWAP real del mercado. El calendario y la métrica cumplen funciones distintas.', '07/11 · Benchmarks clásicos'],
+    pov: ['POV · Percentage of Volume', 'Sigue una participación fijada del volumen negociado. El ritmo previsto cambia cuando cambia la actividad que se observa.', 'Con participación del 10 % y 600 títulos negociados, el objetivo acumulado es 60. Una orden de 100 quedaría incompleta bajo ese plan.', '07/11 · Benchmarks clásicos'],
+    spread: ['Bid, ask y spread', 'El bid es el mejor precio comprador y el ask el mejor precio vendedor. El spread es la diferencia y el mid es el punto medio.', 'Si bid = 10,00 € y ask = 10,02 €, el spread es 0,02 €. Una compra agresiva toma el ask bajo el supuesto de liquidez suficiente.', '07/11 · Libro de órdenes y ejecución'],
+    slippage: ['Slippage en una compra', 'Mide cuánto pagaste frente a un precio de referencia. Un punto básico representa 0,01 % y se abrevia pb.', 'Con un precio medio propio de 10,01 € y referencia de 10,00 €, el coste relativo es +10 pb. Compara el precio junto con el porcentaje ejecutado.', '07/11 · Objetivo y evaluación']
+  };
+  const conceptDialog = $('concept-dialog');
+  let activeConcept;
+  document.querySelectorAll('[data-concept]').forEach(button => {
+    button.setAttribute('aria-haspopup', 'dialog');
+    button.addEventListener('click', () => {
+      const [title, definition, example, source] = concepts[button.dataset.concept];
+      $('concept-title').textContent = title;
+      const paragraphs = [definition, example, source].map((content, i) => {
+        const paragraph = document.createElement('p');
+        if (i === 1) {
+          const label = document.createElement('strong');
+          label.textContent = 'En la práctica. ';
+          paragraph.append(label);
+        }
+        if (i === 2) paragraph.className = 'note-source';
+        paragraph.append(document.createTextNode(content));
+        return paragraph;
+      });
+      $('concept-body').replaceChildren(...paragraphs);
+      activeConcept = button;
+      conceptDialog.showModal();
+    });
+  });
+  conceptDialog.addEventListener('close', () => activeConcept?.focus());
   const ns = 'http://www.w3.org/2000/svg';
   function node(name, attributes, text) {
     const el = document.createElementNS(ns, name);
@@ -414,6 +1306,8 @@
       const draw = rng / 4294967296;
       const rules = {
         twap: executed * T <= t * Q,
+        strict: executed * T < t * Q,
+        rounded: 2 * ((t + 1) * Q - executed * T) > T,
         front: true,
         late: T - t <= Q - executed,
         random: draw < Q / T,
@@ -470,18 +1364,38 @@
     $('step-status').textContent = `t = ${k} pasos transcurridos · e = ${e} títulos comprados. Estado s = [tiempo restante, volumen restante] = [${fmt(remainingTime * 100, 1)} %, ${fmt(remainingVolume * 100, 1)} %]. Vas ${position}.`;
     const mode = $('reward').value;
     const penalty = Number($('lambda').value);
+    const notebookReward = mode === 'notebook';
+    const tailGamma = Number($('tail-gamma').value);
+    $('lambda-control').hidden = notebookReward;
+    $('tail-control').hidden = !notebookReward;
     $('lambda-out').textContent = fmt(penalty, 2);
+    $('tail-gamma-out').textContent = fmt(tailGamma, 2);
     const formulas = {
       rule: 'r = +1 si a coincide con la regla TWAP, −1 en otro caso',
       track: 'r = −|e′ − Q · (t + 1) / T|',
-      finish: 'r = 0 durante el episodio'
+      finish: 'r = 0 durante el episodio',
+      notebook: 'r = −100 · |e′ − Q · (t + 1) / T| / Q'
     };
-    $('reward-formula').textContent = `${formulas[mode]}. Al terminar, añade −λ · (Q − e′).`;
+    $('reward-formula').textContent = notebookReward
+      ? `${formulas[mode]} pp. Si completas la orden antes del plazo, se suma el desvío de los pasos restantes descontado con γ.`
+      : `${formulas[mode]}. Al terminar, añade −λ · (Q − e′).`;
     const values = [0, 1].map(a => {
       const next = e + a;
       const done = k + 1 === T || next === Q;
-      const base = mode === 'rule' ? (a === reference ? 1 : -1) : mode === 'track' ? -Math.abs(next - Q * (k + 1) / T) : 0;
-      return { a, next, done, reward: base - (done ? penalty * (Q - next) : 0) };
+      const distance = Math.abs(next - Q * (k + 1) / T);
+      let reward;
+      if (notebookReward) {
+        reward = -100 * distance / Q;
+        if (next === Q) {
+          for (let future = k + 2; future <= T; future++) {
+            reward -= 100 * (1 - future / T) * tailGamma ** (future - k - 1);
+          }
+        }
+      } else {
+        const base = mode === 'rule' ? (a === reference ? 1 : -1) : mode === 'track' ? -distance : 0;
+        reward = base - (done ? penalty * (Q - next) : 0);
+      }
+      return { a, next, done, reward };
     });
     const best = Math.max(...values.map(v => v.reward));
     $('reward-rows').replaceChildren();
@@ -501,7 +1415,8 @@
     const explanations = {
       rule: `La regla de referencia ${reference ? 'compra' : 'espera'} aquí. Esta recompensa proporciona una etiqueta explícita en cada estado.`,
       track: 'La distancia se mide después de actuar, en títulos. Puede preferir un paso distinto a la regla por el redondeo de la diagonal. λ se calibra junto con la escala de estas penalizaciones.',
-      finish: 'La señal terminal distingue lo pendiente. Por sí sola ofrece poca información sobre cómo repartir las compras durante el plazo.'
+      finish: 'La señal terminal distingue lo pendiente. Por sí sola ofrece poca información sobre cómo repartir las compras durante el plazo.',
+      notebook: 'El desvío se mide en puntos porcentuales de la orden. Si el reloj se agota con títulos pendientes, el último desvío ya refleja ese porcentaje.'
     };
     $('reward-insight').textContent = `${explanations[mode]}${capacity} La fila sombreada tiene la mayor recompensa inmediata.`;
     drawTWAP();
@@ -583,6 +1498,88 @@
     dot(c, latency, interpolated - offset, colors.rust, `${fmt(interpolated, 3)} €`, 5);
     $('price-caption').textContent = `p estimado = (1 − ${fmt(latency / 5, 2)}) × ${fmt(from, 2)} + ${fmt(latency / 5, 2)} × ${fmt(to, 2)} = ${fmt(interpolated, 3)} €. ${isAsk ? 'Una compra agresiva de la plantilla toma el ask de la foto. La interpolación permite estudiar una latencia supuesta.' : 'El mid es (bid + ask) / 2. A 2,5 s, la interpolación equivale a promediar los mids de las dos fotos, una aproximación al precio medio del intervalo.'}`;
   }
+  function updateMarkov() {
+    const expanded = $('state-view').value === 'order';
+    const state = (time, volume, T, Q) => `[${fmt(time, 2)} %, ${fmt(volume, 2)} %${expanded ? `, ${T}, ${Q}` : ''}]`;
+    for (const [id, T, Q] of [['markov-a', 400, 40], ['markov-b', 600, 60]]) {
+      const before = state(50, 50, T, Q);
+      const after = state(50 - 100 / T, 50 - 100 / Q, T, Q);
+      $(id).textContent = `${before} → ${after} tras comprar`;
+    }
+    $('markov-result').textContent = expanded
+      ? 'Ahora los estados iniciales son distinguibles. T y Q explican cómo cambian las dos fracciones. Para modelar precios harían falta variables de mercado.'
+      : 'Las dos observaciones coinciden antes de actuar. Comprar un título cambia el volumen pendiente en 2,50 puntos en A y en 1,67 en B. Las fracciones guían el ritmo, pero no bastan para predecir esta transición.';
+  }
+  function updateTD() {
+    const gamma = Number($('gamma').value), alpha = Number($('alpha').value);
+    const method = $('td-method').value, next = $('td-next').value;
+    const old = .4, reward = .05;
+    const description = {
+      q: 'Q-learning usa el máximo siguiente, 0,60. La política de aprendizaje es greedy aunque la acción observada proceda de exploración (off-policy).',
+      sarsa: `SARSA usa el valor de la acción que se tomó: ${next === 'buy' ? 'comprar, 0,60' : 'esperar, 0,20'}. Aprende sobre su política de actuación (on-policy).`,
+      expected: 'Expected SARSA pondera las dos acciones bajo una ε-greedy con ε = 0,20 y exploración uniforme: 90 % de comprar y 10 % de esperar.'
+    };
+    const estimates = { q: .6, sarsa: next === 'buy' ? .6 : .2, expected: .9 * .6 + .1 * .2 };
+    const terminal = next === 'terminal';
+    const future = terminal ? 0 : estimates[method];
+    const target = reward + gamma * future;
+    const updated = old + alpha * (target - old);
+    $('td-readout').replaceChildren(
+      document.createTextNode(`Objetivo = ${fmt(reward, 2)} + ${fmt(gamma, 3)} × ${fmt(future, 2)} = ${fmt(target, 4)}`),
+      document.createElement('br'),
+      document.createTextNode(`Error TD = ${fmt(target - old, 4)} · Q nuevo = ${fmt(old, 2)} + ${fmt(alpha, 2)} × (${fmt(target, 4)} − ${fmt(old, 2)}) = ${fmt(updated, 4)}`)
+    );
+    $('td-explanation').textContent = terminal ? 'El episodio terminó. Los tres métodos usan la recompensa inmediata como objetivo.' : description[method];
+  }
+  function updateBuffer() {
+    const mode = $('sample').value;
+    const indices = Array.from({ length: 12 }, (_, i) => i);
+    const available = mode === 'combined' ? indices.slice(0, -1) : indices.slice();
+    const selection = new Set(mode === 'recent' ? [8, 9, 10, 11] : mode === 'combined' ? [11] : []);
+    while (selection.size < 4) {
+      const index = Math.floor(Math.random() * available.length);
+      selection.add(available.splice(index, 1)[0]);
+    }
+    const track = $('buffer-track');
+    track.replaceChildren(...indices.map(i => {
+      const mark = document.createElement('span');
+      mark.textContent = `${'ABC'[Math.floor(i / 4)]}${i % 4 + 1}`;
+      if (selection.has(i)) mark.className = 'picked';
+      return mark;
+    }));
+    const unique = new Set([...selection].map(i => Math.floor(i / 4))).size;
+    const selected = indices.filter(i => selection.has(i)).map(i => `${'ABC'[Math.floor(i / 4)]}${i % 4 + 1}`);
+    $('buffer-result').textContent = `Muestra de ${unique} ${unique === 1 ? 'episodio' : 'episodios'} (A, B y C). Selección: ${selected.join(', ')}.${mode === 'combined' ? ' C4 entra siempre.' : ''}`;
+    $('resample').disabled = mode === 'recent';
+  }
+  function updateBenchmarks() {
+    const participation = Number($('participation').value);
+    const marketProfiles = {
+      early: [340, 260, 180, 105, 80, 60, 50, 35, 25, 30, 45, 65],
+      late: [100, 90, 70, 55, 40, 35, 35, 50, 85, 150, 210, 355],
+      low: [55, 45, 40, 35, 30, 30, 35, 40, 45, 60, 75, 110]
+    };
+    const market = marketProfiles[$('liquidity').value];
+    const expected = [7, 7, 5, 4, 4, 4, 6, 7, 9, 11, 15, 21];
+    const ordered = 100;
+    const expectedTotal = expected.reduce((sum, volume) => sum + volume, 0);
+    let traded = 0, forecast = 0;
+    const pov = [[0, 0]], vwap = [[0, 0]];
+    market.forEach((volume, i) => {
+      traded += volume;
+      forecast += expected[i];
+      pov.push([i + 1, Math.min(ordered, Math.floor(traded * participation / 100))]);
+      vwap.push([i + 1, ordered * forecast / expectedTotal]);
+    });
+    const done = pov.at(-1)[1];
+    const c = chart('bench-chart', { title: `Comparación de tres planes. El POV ejecuta ${done} de ${ordered} títulos.`, xMax: 12, yMax: 105, xTicks: [0, 3, 6, 9, 12], yTicks: [0, 25, 50, 75, 100], xLabel: 'Intervalos de decisión', yLabel: 'Títulos acumulados' });
+    path(c, [[0, 0], [12, ordered]], colors.teal);
+    path(c, vwap, colors.blue, '7 4');
+    path(c, pov, colors.rust, '2 5', true, 2.8);
+    dot(c, 12, done, colors.rust, `POV al cierre: ${done} títulos`);
+    $('participation-out').textContent = `${participation} %`;
+    $('bench-caption').textContent = `Volumen observado: ${fmt(traded)} títulos. POV: ${done} de ${ordered} al cierre${done < ordered ? `, con ${ordered - done} pendientes` : ', orden completada'}. TWAP y VWAP planifican los ${ordered} para la misma ventana.`;
+  }
   const flowText = [
     ['Define T y Q.', 'La plantilla sortea entre 400 y 600 pasos y una fracción cercana al 7,5–12,5 %. El producto, pasado a entero, fija los títulos de la orden madre.'],
     ['reset() prepara la partida.', 'Elige un día y un inicio que permitan el lookback y el episodio. Reinicia históricos, precalcula referencias y devuelve el estado inicial [tiempo pendiente, volumen pendiente].'],
@@ -604,18 +1601,46 @@
   }));
   function bind(ids, handler) { ids.forEach(id => $(id).addEventListener('input', handler)); }
   bind(['steps', 'ratio', 'policy'], updateTWAP);
-  bind(['at-step', 'reward', 'lambda'], updateDecision);
+  bind(['at-step', 'reward', 'lambda', 'tail-gamma'], updateDecision);
   bind(['progress', 'threshold', 'eps-floor'], updateEpsilon);
-  bind(['gamma'], updateGamma);
-  bind(['alpha'], updateAlpha);
+  bind(['gamma'], () => { updateGamma(); updateTD(); });
+  bind(['alpha'], () => { updateAlpha(); updateTD(); });
   bind(['price-series', 'latency'], updatePrice);
-  function renderAll() { updateTWAP(); updateEpsilon(); updateGamma(); updateAlpha(); updatePrice(); }
+  bind(['state-view'], updateMarkov);
+  bind(['td-method', 'td-next'], updateTD);
+  bind(['sample'], updateBuffer);
+  bind(['liquidity', 'participation'], updateBenchmarks);
+  $('resample').addEventListener('click', updateBuffer);
+  $('try-notebook-reward').addEventListener('click', () => {
+    $('reward').value = 'notebook';
+    updateDecision();
+  });
+  function renderAll() { updateTWAP(); updateEpsilon(); updateGamma(); updateAlpha(); updatePrice(); updateBenchmarks(); }
+  function refreshTheme() {
+    readChartColors();
+    renderAll();
+  }
+  themeControl.value = root.dataset.theme || 'system';
+  themeControl.addEventListener('change', () => {
+    const theme = themeControl.value;
+    if (theme === 'system') delete root.dataset.theme;
+    else root.dataset.theme = theme;
+    try {
+      if (theme === 'system') localStorage.removeItem('rl-twap-theme');
+      else localStorage.setItem('rl-twap-theme', theme);
+    } catch {}
+    refreshTheme();
+  });
+  systemTheme.addEventListener('change', refreshTheme);
   let resizeFrame;
   window.addEventListener('resize', () => {
     cancelAnimationFrame(resizeFrame);
     resizeFrame = requestAnimationFrame(renderAll);
   });
-  renderAll();
+  updateMarkov();
+  updateTD();
+  updateBuffer();
+  refreshTheme();
 })();
 </script>
 </body>
