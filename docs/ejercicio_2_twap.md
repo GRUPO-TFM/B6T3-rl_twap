@@ -62,7 +62,9 @@ python -m pip install -r ejercicios/requirements.txt
 python -m nbconvert --to notebook --execute --inplace ejercicios/ej2_twap.ipynb
 ```
 
-El notebook entrena desde cero la política principal, lee los CSV de calibración y reconstruye la comparación final con los dos archivos de pesos publicados. Ejecutarlo no sobrescribe los módulos Python ni los pesos que usa el apéndice.
+Por defecto, el notebook carga los pesos publicados de la política principal (`ej2_ddqn.weights.h5`) y el historial de su entrenamiento (`ej2_train_history.csv` y `ej2_train_curve.csv`). Después lee los CSV de calibración y reconstruye la comparación final con los dos archivos de pesos publicados. Así da las mismas cifras en cualquier máquina, y coinciden con los textos de lectura y con el apéndice. TensorFlow no entrena de forma idéntica en otro hardware: con la misma semilla, otra máquina obtuvo 0,544 pp en lugar de 0,535.
+
+Para entrenar la política principal desde cero (menos de 1 minuto), pon `REENTRENAR = True` en la celda de la sección 7. Esa ejecución sobrescribe los pesos y el historial.
 
 Para regenerar los experimentos de calibración o volver a entrenar la alternativa desde cero:
 
