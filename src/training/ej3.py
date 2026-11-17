@@ -46,6 +46,12 @@ EVAL_ORDERS = CFG["n_eval_curve"]           # ...sobre 20 órdenes fijas
 EVAL_SEED = 4242                            # las mismas órdenes que la curva del ej. 2
 UPDATE_TARGET_AFTER = 10 * CFG["learn_after"]  # como en ej2.train_with_eval
 
+# Fracción del entrenamiento en la que el plan fijo baja epsilon de 1 al mínimo.
+# "fijo" es el plan del ejercicio 2. Los otros dos están mal calibrados a
+# propósito, para comprobar si el resultado depende de acertar ese calendario.
+FIXED_PLANS = {"fijo": CFG["explore_frac"], "fijo rápido": .1, "fijo lento": 1.}
+MISCALIBRATED = ("fijo rápido", "fijo lento")
+
 
 class NeverBuy(TWAP):
     """Política que nunca compra: el peor resultado posible, igual en todas las semillas."""
@@ -100,7 +106,7 @@ def epsilon_from_progress(p, min_epsilon):
 
 
 def run_trial(mode, seed, data, episodes=None):
-    """Entrena una semilla con el plan fijo o con el epsilon adaptativo."""
+    """Entrena una semilla con un plan fijo (`FIXED_PLANS`) o con el epsilon adaptativo."""
     import tensorflow as tf
 
     tf.keras.backend.clear_session()
@@ -119,14 +125,15 @@ def run_trial(mode, seed, data, episodes=None):
         "episode": 0, "epsilon": np.nan, "score": score, "mae": mae,
         "complete_pct": complete, "progress": progress(score, start, target),
     }]
-    # El plan del ejercicio 2: de 1 a min_epsilon en la primera mitad.
-    fixed_decay = (1 - CFG["min_epsilon"]) / (EPISODES * CFG["explore_frac"])
+    # Plan fijo: de 1 a min_epsilon en la fracción del entrenamiento indicada.
+    if mode != "adaptativo":
+        fixed_decay = (1 - CFG["min_epsilon"]) / (EPISODES * FIXED_PLANS[mode])
     agent.epsilon = 1.
 
     for offset in range(0, episodes, EVAL_EVERY):
         block = min(EVAL_EVERY, episodes - offset)
         # Adaptativo: epsilon constante dentro del bloque (decay = 0).
-        decay = fixed_decay if mode == "fijo" else 0.
+        decay = 0. if mode == "adaptativo" else fixed_decay
         history = train(
             agent, env, block, decay, CFG["min_epsilon"],
             CFG["learn_after"], UPDATE_TARGET_AFTER, verbose=False,
@@ -151,11 +158,11 @@ def run_trial(mode, seed, data, episodes=None):
     )
 
 
-def run_experiment(data, results_dir=RESULTS_DIR, workers=1):
-    """Entrena las dos reglas con las mismas semillas y guarda las evaluaciones."""
+def run_experiment(data, modes=MODES, filename="evaluations.csv", results_dir=RESULTS_DIR, workers=1):
+    """Entrena las reglas indicadas con las mismas semillas y guarda las evaluaciones."""
     results_dir = Path(results_dir)
     results_dir.mkdir(parents=True, exist_ok=True)
-    trials = [(mode, seed) for seed in SEEDS for mode in MODES]
+    trials = [(mode, seed) for seed in SEEDS for mode in modes]
     modes, seeds = zip(*trials)
     if workers == 1:
         runs = [run_trial(mode, seed, data) for mode, seed in trials]
@@ -163,7 +170,7 @@ def run_experiment(data, results_dir=RESULTS_DIR, workers=1):
         with ProcessPoolExecutor(workers, mp_context=mp.get_context("spawn")) as pool:
             runs = list(pool.map(run_trial, modes, seeds, repeat(data)))
     evaluations = pd.concat(runs, ignore_index=True)
-    evaluations.to_csv(results_dir / "evaluations.csv", index=False)
+    evaluations.to_csv(results_dir / filename, index=False)
     return evaluations
 
 
@@ -191,5 +198,16 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--workers", type=int, default=1)
+    parser.add_argument(
+        "--exp", choices=("principal", "calibracion"), default="principal",
+        help="principal: plan fijo del ej. 2 frente al adaptativo; "
+             "calibracion: planes fijos mal calibrados",
+    )
     args = parser.parse_args()
-    print(summarize(run_experiment(load_data(), workers=args.workers)).to_string(index=False))
+    if args.exp == "principal":
+        evaluations = run_experiment(load_data(), workers=args.workers)
+    else:
+        evaluations = run_experiment(
+            load_data(), MISCALIBRATED, "evaluations_calibracion.csv", workers=args.workers,
+        )
+    print(summarize(evaluations).to_string(index=False))
