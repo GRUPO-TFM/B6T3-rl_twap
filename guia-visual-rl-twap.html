@@ -696,7 +696,7 @@ Celda 49
 <section class="notebook-section" id="ejercicio-2" aria-labelledby="ejercicio-2-title">
   <header class="section-head">
     <h2 id="ejercicio-2-title">Ejercicio 2 · Enseñar el ritmo TWAP</h2>
-    <div><p>El agente entrenado reparte las compras a lo largo del plazo. En la evaluación emparejada completó 150 de 150 órdenes de Repsol con un desvío medio de 0,544 puntos porcentuales de la orden.</p><p><a href="ejercicios/ej2_twap.ipynb">Abrir el notebook del ejercicio 2</a></p></div>
+    <div><p>El agente entrenado reparte las compras a lo largo del plazo. En la evaluación emparejada completó 150 de 150 órdenes de Repsol con un desvío medio de 0,535 puntos porcentuales de la orden.</p><p><a href="ejercicios/ej2_twap.ipynb">Abrir el notebook del ejercicio 2</a></p></div>
   </header>
   <div class="stack">
     <div class="grid-2">
@@ -736,7 +736,7 @@ Celda 49
       <p>El Double DQN usa dos capas de 64 neuronas, tasa de aprendizaje 0,001, lotes de 32 y un buffer de 50.000 transiciones con 12.500 iniciales. Actualiza la red cada 8 pasos y copia la objetivo cada 80. Entrena 300 episodios con γ = 0,5. ε desciende de 1 a 0,05 durante los primeros 150 episodios.</p>
       <figure class="notebook-figure">
         <a href="images/notebooks/ej2-training.png" aria-label="Abrir imagen a tamaño original. Recompensa durante el entrenamiento a la izquierda y desvío de la política sin exploración a la derecha."><img src="images/notebooks/ej2-training.png" width="1290" height="350" alt="Recompensa durante el entrenamiento a la izquierda y desvío de la política sin exploración a la derecha." loading="lazy" decoding="async"></a><span class="sr-only">Salida de ej2_twap.ipynb, celda 23.</span>
-        <figcaption>Cada 20 episodios se evalúa la política sin exploración en 20 órdenes fijas. El desvío baja de 50,10 pp en el episodio 40 a 0,63 pp en el 100 y 0,56 pp en el 120. En esa evaluación, la tasa de órdenes completas llega al 100 % en el episodio 120. Se guardan los pesos del episodio 300.</figcaption>
+        <figcaption>Cada 20 episodios se evalúa la política sin exploración en 20 órdenes fijas. El desvío baja de 50,10 pp en el episodio 40 a 0,56 pp en el 100. En esa evaluación, la tasa de órdenes completas llega al 100 % en el episodio 120, con un bache en el 160 (80 %). El notebook carga los pesos publicados, que son los del episodio 300; con <code>REENTRENAR = True</code> vuelve a entrenar.</figcaption>
       </figure>
     </article>
 
@@ -748,7 +748,7 @@ Celda 49
           <caption>Resultados de la evaluación emparejada</caption>
           <thead><tr><th scope="col">Política</th><th scope="col">Desvío medio (pp)</th><th scope="col">Desvío medio (títulos)</th><th scope="col">Órdenes completas</th><th scope="col">Tiempo usado</th><th scope="col">CV de separación</th><th scope="col">Slippage (pb)</th></tr></thead>
           <tbody>
-            <tr><th scope="row">DDQN ejercicio 2</th><td class="num">0,544</td><td class="num">0,259</td><td class="num">100 %</td><td class="num">98,928 %</td><td class="num">0,041</td><td class="num">2,269</td></tr>
+            <tr><th scope="row">DDQN ejercicio 2</th><td class="num">0,535</td><td class="num">0,257</td><td class="num">100 %</td><td class="num">98,991 %</td><td class="num">0,041</td><td class="num">2,282</td></tr>
             <tr><th scope="row">TWAP del enunciado</th><td class="num">0,852</td><td class="num">0,408</td><td class="num">100 %</td><td class="num">98,225 %</td><td class="num">0,040</td><td class="num">2,290</td></tr>
             <tr><th scope="row">TWAP de redondeo</th><td class="num">0,521</td><td class="num">0,250</td><td class="num">100 %</td><td class="num">99,049 %</td><td class="num">0,040</td><td class="num">2,274</td></tr>
             <tr><th scope="row">DDQN ajustado del ejercicio 1</th><td class="num">27,913</td><td class="num">13,844</td><td class="num">100 %</td><td class="num">81,295 %</td><td class="num">5,548</td><td class="num">2,384</td></tr>
@@ -759,7 +759,7 @@ Celda 49
       <p>Un CV pequeño indica intervalos de compra similares. El DDQN ajustado del ejercicio 1 difiere del DDQN básico del <a href="ejercicios/ej1_execution_lab.ipynb">notebook principal</a>. El ajustado espera y compra tarde. El básico concentra las compras al comienzo. En esta comparación cambiaron tanto el objetivo como decisiones del entrenamiento.</p>
       <figure class="notebook-figure">
         <a href="images/notebooks/ej2-policy.png" aria-label="Abrir imagen a tamaño original. Mapa de decisiones de dos DDQN. Con recompensa de precio la frontera es casi vertical. Con recompensa de calendario sigue la diagonal."><img src="images/notebooks/ej2-policy.png" width="1090" height="470" alt="Mapa de decisiones de dos DDQN. Con recompensa de precio la frontera es casi vertical. Con recompensa de calendario sigue la diagonal." loading="lazy" decoding="async"></a><span class="sr-only">Salida de ej2_twap.ipynb, celda 37.</span>
-        <figcaption>Mapa de la política. La región azul indica compra y el tiempo restante disminuye de izquierda a derecha. La frontera aprendida queda en promedio 0,0070 por encima de la diagonal en fracción de la orden (0,70 pp). Para tamaños de 30 a 75 títulos, el desplazamiento asociado a medio título cambia con el tamaño, una variable que la red no recibe.</figcaption>
+        <figcaption>Mapa de la política. La región azul indica compra y el tiempo restante disminuye de izquierda a derecha. La frontera aprendida queda en promedio 0,0084 por encima de la diagonal en fracción de la orden (0,84 pp). Para tamaños de 30 a 75 títulos, el desplazamiento asociado a medio título cambia con el tamaño, una variable que la red no recibe.</figcaption>
       </figure>
       <details>
         <summary>Ver un episodio y cuatro combinaciones de duración y ritmo</summary>
@@ -787,7 +787,7 @@ Celda 49
         <summary>Comparar el precio pagado con el TWAP del enunciado</summary>
         <figure class="notebook-figure">
           <a href="images/notebooks/ej2-slippage.png" aria-label="Abrir imagen a tamaño original. Dispersión del slippage del DDQN frente al del TWAP, concentrada sobre la línea de igualdad."><img src="images/notebooks/ej2-slippage.png" width="475" height="434" alt="Dispersión del slippage del DDQN frente al del TWAP, concentrada sobre la línea de igualdad." loading="lazy" decoding="async"></a><span class="sr-only">Salida de ej2_twap.ipynb, celda 40.</span>
-          <figcaption>La correlación entre los costes por episodio es 0,9954. El DDQN paga en promedio 0,021 pb menos, con un intervalo de confianza del 95 % de ±0,061 pb alrededor de esa diferencia. En este panel, los precios de ejecución son muy parecidos.</figcaption>
+          <figcaption>La correlación entre los costes por episodio es 0,9936. El DDQN paga en promedio 0,008 pb menos, con un intervalo de confianza del 95 % de ±0,071 pb alrededor de esa diferencia. En este panel, los precios de ejecución son muy parecidos.</figcaption>
         </figure>
       </details>
     </article>
@@ -891,37 +891,27 @@ Celda 17
 intervalo 5–95 % de d: [-4.3  4.4] títulos | steps fuera de ±0,5 títulos: 84 %
 
 Celda 22
-episodio   20 | ε 0.87 | |d| medio 25.53 | |e| medio 50.10 pp | completas 0%
-episodio   40 | ε 0.75 | |d| medio 25.53 | |e| medio 50.10 pp | completas 0%
-episodio   60 | ε 0.62 | |d| medio 1.74 | |e| medio 3.37 pp | completas 0%
-episodio   80 | ε 0.49 | |d| medio 0.57 | |e| medio 1.10 pp | completas 0%
-episodio  100 | ε 0.37 | |d| medio 0.32 | |e| medio 0.63 pp | completas 60%
-episodio  120 | ε 0.24 | |d| medio 0.27 | |e| medio 0.56 pp | completas 100%
-episodio  140 | ε 0.11 | |d| medio 0.27 | |e| medio 0.57 pp | completas 100%
-episodio  160 | ε 0.05 | |d| medio 0.30 | |e| medio 0.64 pp | completas 100%
-episodio  180 | ε 0.05 | |d| medio 0.26 | |e| medio 0.54 pp | completas 100%
-episodio  200 | ε 0.05 | |d| medio 0.26 | |e| medio 0.55 pp | completas 100%
-episodio  220 | ε 0.05 | |d| medio 0.26 | |e| medio 0.55 pp | completas 100%
-episodio  240 | ε 0.05 | |d| medio 0.26 | |e| medio 0.54 pp | completas 100%
-episodio  260 | ε 0.05 | |d| medio 0.26 | |e| medio 0.54 pp | completas 100%
-episodio  280 | ε 0.05 | |d| medio 0.28 | |e| medio 0.58 pp | completas 100%
-episodio  300 | ε 0.05 | |d| medio 0.26 | |e| medio 0.55 pp | completas 100%
-300 episodios en 60 s.
+Pesos publicados cargados (ej2_ddqn.weights.h5). Evaluación sin exploración durante su entrenamiento:
+                   0      1      2      3       4       5       6       7       8       9       10      11      12      13      14
+episodio       20.000 40.000 60.000 80.000 100.000 120.000 140.000 160.000 180.000 200.000 220.000 240.000 260.000 280.000 300.000
+ε               0.873  0.747  0.620  0.493   0.367   0.240   0.113   0.050   0.050   0.050   0.050   0.050   0.050   0.050   0.050
+|e| medio (pp) 50.101 50.101  3.367  1.097   0.558   0.554   0.551   0.675   0.603   0.549   0.574   0.541   0.541   0.555   0.541
+% completas     0.000  0.000  0.000  0.000  90.000 100.000 100.000  80.000 100.000 100.000 100.000 100.000 100.000 100.000 100.000
 
 Celda 26
                         retorno  |e| medio (pp)  |e| máx (pp)  |d| medio (títulos)  % completas  % tiempo usado  CV separación  slippage (pb)
-DDQN ej. 2             -264.775           0.544         2.025                0.259      100.000          98.928          0.041          2.269
+DDQN ej. 2             -261.558           0.535         1.943                0.257      100.000          98.991          0.041          2.282
 TWAP enunciado         -413.214           0.852         2.695                0.408      100.000          98.225          0.040          2.290
 TWAP redondeo          -254.692           0.521         1.467                0.250      100.000          99.049          0.040          2.274
 DDQN ej. 1 (precio) -13,036.415          27.913        64.354               13.844      100.000          81.295          5.548          2.384
 Aleatorio            -2,161.120           4.419        23.100                2.139      100.000          98.166          0.944          2.061
 
 Celda 37
-frontera aprendida − diagonal: media +0.0070, rango [+0.0070, +0.0070] (en fracción de la orden)
+frontera aprendida − diagonal: media +0.0084, rango [+0.0075, +0.0090] (en fracción de la orden)
 el redondeo exacto estaría en +0,5/V: entre +0.0067 (V = 75) y +0.0167 (V = 30)
 
 Celda 40
-correlación 0.9954 | diferencia media -0.021 pb (IC 95 % ±0.061) | |diferencia| máxima 1.34 pb
+correlación 0.9936 | diferencia media -0.008 pb (IC 95 % ±0.071) | |diferencia| máxima 1.34 pb
 
 Celda 43
        |e| medio (pp)  |e| medio (desv. semillas)  |e| medio (peor semilla)  |e| máx (pp)  % completas  % tiempo usado  CV separación
