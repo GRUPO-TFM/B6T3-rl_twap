@@ -1,19 +1,14 @@
 """Ejercicio 3: epsilon guiado por la evaluación de la política.
 
-Parte del ejercicio 2 sin tocarlo: mismo entorno, mismo Double DQN y misma
-configuración. Solo cambia de dónde sale epsilon.
+Parte del ejercicio 2 sin tocarlo: mismo entorno (`TwapEnv`), mismo Double DQN,
+misma recompensa y misma configuración (`ej2.BASE`). Solo cambia de dónde sale
+epsilon.
 
     Plan fijo (ejercicio 2):  epsilon baja una cantidad fija por episodio.
-    Adaptativo (ejercicio 3): cada `eval_every` episodios se pausa la
+    Adaptativo (ejercicio 3): cada `EVAL_EVERY` episodios se pausa la
         exploración, se mide la política en un conjunto fijo de órdenes y
         epsilon se recalcula a partir de esa medida. El número de episodio
         no interviene.
-
-Hay dos versiones del ejercicio 2 en el repositorio y las dos usan el mismo
-nombre de fichero (`src/training/ej2.py`). Este módulo funciona con
-cualquiera: detecta cuál está presente y usa su entorno, su agente, su
-configuración y su conjunto de órdenes de evaluación (ver `Ej2Titulos` y
-`Ej2PuntosPorcentuales`). La regla de epsilon es la misma en los dos casos.
 """
 
 from concurrent.futures import ProcessPoolExecutor
@@ -43,79 +38,13 @@ SEEDS = (42, 84, 126, 168, 210)
 MODES = ("fijo", "adaptativo")
 PENDING_WEIGHT = .25  # peso del volumen pendiente (pp) en la puntuación
 
-
-class Ej2Titulos:
-    """Ejercicio 2 con recompensa en títulos (`TwapTrackingEnv`, rama codex/ej2-twap).
-
-    Usa la configuración elegida allí (γ = 0,90, buffer de 24.000) y su panel
-    de 12 órdenes de calibración.
-    """
-
-    name = "recompensa en títulos"
-
-    def __init__(self):
-        base = ej2.BASE
-        self.cfg = {**base, "gamma": .90, "buffer_size": 24_000}
-        self.episodes = base["episodes"]
-        self.eval_every = 4
-        self.explore_frac = .65
-        self.min_epsilon = base["min_epsilon"]
-        self.learn_after = base["learn_after"]
-        self.update_target_after = base["update_target_after"]
-        self.warmup_steps = self.cfg["buffer_size"]
-        self.eval_orders = 12
-
-    def load_data(self):
-        return ej2.load_data()
-
-    def make(self, data):
-        env = ej2._make_env(data)
-        self._scenarios = ej2._panel(data, 801, self.eval_orders)
-        return env, ej2._make_agent(env, self.cfg)
-
-    def rollouts(self, data, env, agent):
-        """MAE (pp) y volumen pendiente (pp) de cada orden del panel."""
-        rows = pd.DataFrame(ej2._rollout(data, case, agent)[0] for case in self._scenarios)
-        agent.env = env  # _rollout deja al agente apuntando a otro entorno
-        return rows["tracking_mae_pct"], 100 - rows["final_fill_pct"]
-
-
-class Ej2PuntosPorcentuales:
-    """Ejercicio 2 con recompensa en pp de la orden (`TwapEnv`, rama ej2-twap-recompensa-pp).
-
-    Usa su configuración base (γ = 0,5, buffer de 50.000, 300 episodios) y sus
-    20 órdenes fijas de la curva de evaluación.
-    """
-
-    name = "recompensa en pp de la orden"
-
-    def __init__(self):
-        base = ej2.BASE
-        self.cfg = dict(base)
-        self.episodes = base["nepisodes"]
-        self.eval_every = base["eval_every"]
-        self.explore_frac = base["explore_frac"]
-        self.min_epsilon = base["min_epsilon"]
-        self.learn_after = base["learn_after"]
-        self.update_target_after = 10 * base["learn_after"]
-        self.warmup_steps = base["warmup_steps"]
-        self.eval_orders = base["n_eval_curve"]
-
-    def load_data(self):
-        return pd.read_pickle(self.cfg["data_path"])["train"]
-
-    def make(self, data):
-        env = ej2.make_env(data, self.cfg)
-        return env, ej2.make_agent(env, self.cfg)
-
-    def rollouts(self, data, env, agent):
-        agent.env = env
-        rows = ej2.greedy_eval(agent, env, self.eval_orders, seed=4242)
-        return rows["mean_abs_dev_pp"], 100 * (1 - rows["exec_vol"] / rows["vol_care"])
-
-
-# La versión en títulos define `_panel`; la versión en pp define `greedy_eval`.
-EJ2 = Ej2Titulos() if hasattr(ej2, "_panel") else Ej2PuntosPorcentuales()
+# Todo lo demás sale del ejercicio 2, para que la única diferencia sea epsilon.
+CFG = ej2.BASE                              # γ = 0,5, buffer de 50.000, ...
+EPISODES = CFG["nepisodes"]                 # 300
+EVAL_EVERY = CFG["eval_every"]              # evaluación cada 20 episodios...
+EVAL_ORDERS = CFG["n_eval_curve"]           # ...sobre 20 órdenes fijas
+EVAL_SEED = 4242                            # las mismas órdenes que la curva del ej. 2
+UPDATE_TARGET_AFTER = 10 * CFG["learn_after"]  # como en ej2.train_with_eval
 
 
 class NeverBuy(TWAP):
@@ -126,7 +55,8 @@ class NeverBuy(TWAP):
 
 
 def load_data():
-    return EJ2.load_data()
+    """Partición de entrenamiento de Repsol, la misma del ejercicio 2."""
+    return pd.read_pickle(CFG["data_path"])["train"]
 
 
 def score_policy(data, env, agent):
@@ -136,7 +66,10 @@ def score_policy(data, env, agent):
     porcentual de volumen pendiente), el MAE y el porcentaje de órdenes
     completadas. Cuanto más baja la puntuación, mejor.
     """
-    mae, pending = EJ2.rollouts(data, env, agent)
+    agent.env = env
+    rows = ej2.greedy_eval(agent, env, EVAL_ORDERS, seed=EVAL_SEED)
+    mae = rows["mean_abs_dev_pp"]
+    pending = 100 * (1 - rows["exec_vol"] / rows["vol_care"])
     score = float(mae.mean() + PENDING_WEIGHT * pending.mean())
     return score, float(mae.mean()), float(100 * (pending == 0).mean())
 
@@ -173,9 +106,10 @@ def run_trial(mode, seed, data, episodes=None):
     tf.keras.backend.clear_session()
     tf.config.experimental.enable_op_determinism()
     set_seeds(seed)
-    episodes = episodes or EJ2.episodes
-    env, agent = EJ2.make(data)
-    fill_buffer(agent, env, EJ2.warmup_steps)
+    episodes = episodes or EPISODES
+    env = ej2.make_env(data, CFG)
+    agent = ej2.make_agent(env, CFG)
+    fill_buffer(agent, env, CFG["warmup_steps"])
 
     # Referencias de la regla: el benchmark y la peor política posible.
     target = score_policy(data, env, TWAP(env))[0]
@@ -185,16 +119,17 @@ def run_trial(mode, seed, data, episodes=None):
         "episode": 0, "epsilon": np.nan, "score": score, "mae": mae,
         "complete_pct": complete, "progress": progress(score, start, target),
     }]
-    fixed_decay = (1 - EJ2.min_epsilon) / (EJ2.episodes * EJ2.explore_frac)
+    # El plan del ejercicio 2: de 1 a min_epsilon en la primera mitad.
+    fixed_decay = (1 - CFG["min_epsilon"]) / (EPISODES * CFG["explore_frac"])
     agent.epsilon = 1.
 
-    for offset in range(0, episodes, EJ2.eval_every):
-        block = min(EJ2.eval_every, episodes - offset)
+    for offset in range(0, episodes, EVAL_EVERY):
+        block = min(EVAL_EVERY, episodes - offset)
         # Adaptativo: epsilon constante dentro del bloque (decay = 0).
         decay = fixed_decay if mode == "fijo" else 0.
         history = train(
-            agent, env, block, decay, EJ2.min_epsilon,
-            EJ2.learn_after, EJ2.update_target_after, verbose=False,
+            agent, env, block, decay, CFG["min_epsilon"],
+            CFG["learn_after"], UPDATE_TARGET_AFTER, verbose=False,
         )
         score, mae, complete = score_policy(data, env, agent)
         p = progress(score, start, target)
@@ -205,14 +140,14 @@ def run_trial(mode, seed, data, episodes=None):
         if mode == "adaptativo":
             # Se usa la última medida, no la mejor: si la política empeora,
             # el progreso cae y la exploración vuelve a subir.
-            agent.epsilon = epsilon_from_progress(p, EJ2.min_epsilon)
+            agent.epsilon = epsilon_from_progress(p, CFG["min_epsilon"])
         print(
             f"{mode} semilla {seed}, ep {offset + block}: MAE {mae:.2f} pp, "
             f"completas {complete:.0f} %, progreso {p:.2f}", flush=True,
         )
 
     return pd.DataFrame(rows).assign(
-        mode=mode, seed=seed, twap_score=target, start_score=start, ej2=EJ2.name,
+        mode=mode, seed=seed, twap_score=target, start_score=start,
     )
 
 
