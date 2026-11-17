@@ -3,25 +3,19 @@
 
 ## Revisión crítica: texto frente a salidas
 
-Todas las diferencias detectadas entre lo que dicen las celdas Markdown y lo que muestran las salidas guardadas. La mayoría se deben a que el notebook se reejecutó en el commit `c464152` (agente a 0,544 pp) y algunos textos se escribieron para la ejecución del commit `0ce110a` (0,535 pp). **Ninguna cambia las conclusiones.**
+Todas las diferencias detectadas entre lo que dicen las celdas Markdown y lo que muestran las salidas guardadas. Desde la PR #7 el notebook carga los pesos publicados (celda 21), y **todas las cifras de los textos coinciden con las salidas, con el apéndice y con la guía de estudio**. Quedan cuatro detalles menores, y **ninguno cambia las conclusiones**.
 
 | Celda | El texto dice | La salida o el código dicen | Explicación |
 |---|---|---|---|
-| 0, 40 | Correlación del slippage 0,994; diferencia −0,01 pb | 0,9954 y −0,021 pb (celda 39) | Cifras de la ejecución anterior (0,9936 y −0,008) |
 | 0, 6 | El código se muestra en celdas `%%writefile` | Las celdas 7, 9 y 19 son enlaces | El notebook se reorganizó. Este documento incluye el código |
 | 12 | El aleatorio «deja órdenes incompletas» | 100 % completas (celda 11) | La exploración adaptativa siempre completa (celda 11) |
-| 23 | «Los pesos guardados son los del episodio 300» | La celda 21 actual no guarda pesos | `ej2_ddqn.weights.h5` viene de la ejecución anterior (0,535 pp) |
-| 37 | Frontera +0,008; «~60 títulos (0,5/0,0084)» | Frontera +0,0070 (celda 36) | Ejecución anterior. Hoy: ~71 títulos con 0,5/f, ~57 con la fórmula exacta |
-| 37 | Diferencia con el óptimo de 0,014 pp | 0,544 − 0,521 = 0,023 pp | 0,014 era 0,535 − 0,521 |
-| 33, 37 | Se separa del óptimo «en las órdenes extremas» | Sobre todo en las pequeñas (celda 34) | El exceso es ∝ c²/V (celda 34) |
 | 42, 44, 46 | Columna «% tiempo usado» | Valores 0,99 | `run_config` guarda fracción, no % |
-| guía de estudio | 0,535 pp para la recompensa directa | 0,544 pp en la celda 25 | Pesos distintos (publicados frente a reentrenados) |
-| 36 | «El redondeo exacto estaría en +0,5/V» | Más exacto: (0,5 − ρ)/V = 0,5/V − 1/N | Desfase de un step entre estado y recompensa |
+| 36, 37 | «El redondeo exacto estaría en +0,5/V»; «~60 títulos (0,5/0,0084)» | Más exacto: (0,5 − ρ)/V = 0,5/V − 1/N, que da ~48 títulos | Desfase de un step entre estado y recompensa |
 
 <div class="box opinion">
 
 <span class="lbl">Recomendación</span>
-Antes de exponer conviene **alinear textos y salidas** de una de estas dos formas: (a) actualizar las cifras de las celdas 0, 12, 23, 37 y 40 a la ejecución actual, o (b) guardar los pesos al final de la celda 21 para que el apéndice y la guía usen el mismo agente que el notebook. Cualquiera de las dos elimina todas las discrepancias de la tabla salvo la de la columna de tiempo, que se arregla multiplicando por 100 en `run_config`.
+Los cuatro detalles se arreglan en pocos minutos: cambiar «celdas `%%writefile`» por «enlaces» en las celdas 0 y 6, quitar «deja órdenes incompletas» de la celda 12, multiplicar por 100 `pct_time_used` en `run_config` (o renombrar la columna) y, si se quiere precisión, citar la frontera exacta en las celdas 36 y 37. Y una advertencia para la exposición: si alguien reentrena con `REENTRENAR = True` en otra máquina, las cifras cambiarán un poco (celda 21).
 
 </div>
 
@@ -35,15 +29,15 @@ Antes de exponer conviene **alinear textos y salidas** de una de estas dos forma
 - **Evaluación emparejada y curvas sin exploración**: las dos prácticas que más recomienda el profesor.
 - **El mapa de la política** (celda 36): resume en una imagen qué ha aprendido la red y lo compara con el ejercicio 1.
 - **Hiperparámetros con hipótesis y experimentos**: γ, buffer y la cola, con 3 semillas y conclusiones prudentes.
+- **Resultados reproducibles en cualquier máquina**: el notebook carga los pesos publicados y el historial de su entrenamiento, y deja el reentreno detrás de un interruptor (`REENTRENAR`).
 - **La recompensa de cola**: una idea propia, bien razonada y confirmada con un experimento diseñado para ello.
 
 ### Lo mejorable
 
-- Las cifras desactualizadas de la tabla anterior.
+- Los cuatro detalles de la tabla anterior.
 - La tensión entre la crítica a la recompensa diferencial («γ deja de importar») y el hallazgo de que con −|e| γ ∈ [0; 0,9] da lo mismo. Conviene tener la respuesta preparada (celda 43).
 - La elección de 50.000 frente a 150.000 es un empate estadístico. Presentarla como tal.
 - El panel izquierdo de la celda 22 (symlog) es difícil de leer.
-- No se guardan los pesos del agente que se presenta.
 
 ### Lo que este ejercicio deja preparado para los siguientes
 
@@ -97,13 +91,13 @@ Por construcción: ni el estado ni la recompensa usan datos de mercado. Lo compr
 <div class="qa">
 <div class="q">8. ¿Y para distintas duraciones y tamaños?</div>
 
-Los cuatro episodios extremos de la celda 30 siguen la diagonal. En la celda 34 el error del agente sigue al del óptimo frente a N y V. Solo se separa un poco en las órdenes pequeñas, porque V no está en el estado y una frontera única no puede ser exacta para todos los tamaños.
+Los cuatro episodios extremos de la celda 30 siguen la diagonal. En la celda 34 el error del agente sigue al del óptimo frente a N y V. Solo se separa un poco en las órdenes extremas (algo más en las grandes), porque V no está en el estado y una frontera única no puede ser exacta para todos los tamaños.
 </div>
 
 <div class="qa">
 <div class="q">9. ¿Por qué el agente no consigue mejor precio que el TWAP?</div>
 
-Porque no se le ha pedido: replica un TWAP, y por eso paga lo que un TWAP (correlación 0,995 episodio a episodio, celda 39). Además, solo ve tiempo y volumen restantes. Para batir al TWAP haría falta información del mercado en el estado (ejercicio 4).
+Porque no se le ha pedido: replica un TWAP, y por eso paga lo que un TWAP (correlación 0,994 episodio a episodio, celda 39). Además, solo ve tiempo y volumen restantes. Para batir al TWAP haría falta información del mercado en el estado (ejercicio 4).
 </div>
 
 <div class="qa">
@@ -121,7 +115,7 @@ Para que todo lo que se ve venga de la recompensa (con ella el agente empieza un
 <div class="qa">
 <div class="q">12. ¿Cuándo aprende el agente y cómo lo sabéis?</div>
 
-Hacia el episodio 100–120, con ε todavía en 0,37–0,24. Lo sabemos por la evaluación sin exploración cada 20 episodios (celdas 21 y 22). La curva de recompensa del entrenamiento no lo dice, porque mezcla lo aprendido con la exploración.
+Hacia el episodio 100, con ε todavía en 0,37. Lo sabemos por la evaluación sin exploración cada 20 episodios (celdas 21 y 22). La curva de recompensa del entrenamiento no lo dice, porque mezcla lo aprendido con la exploración.
 </div>
 
 <div class="qa">
@@ -134,6 +128,12 @@ Dar a la red el tamaño de la orden y la duración (normalizados), porque la fro
 <div class="q">14. ¿Por qué un buffer de 50.000 si 150.000 sale algo mejor?</div>
 
 La diferencia (0,009 pp) es menor que la variación entre semillas: es un empate. 50.000 sigue la regla de unas 100 partidas y no depende de recordarlo todo. En la primera versión, 150.000 dejó una semilla con órdenes incompletas porque nunca olvidaba los episodios aleatorios del principio.
+</div>
+
+<div class="qa">
+<div class="q">15. ¿Por qué el notebook carga pesos en vez de entrenar?</div>
+
+Porque TensorFlow no entrena de forma idéntica en todas las máquinas: con la misma semilla, otro hardware dio un agente a 0,544 pp en lugar de 0,535. Las conclusiones no cambian, pero las cifras dejarían de coincidir con los textos y con el apéndice. Publicar los pesos y el historial hace que cualquiera obtenga las mismas salidas. Para entrenar desde cero basta con `REENTRENAR = True` (menos de un minuto).
 </div>
 
 ## Glosario

@@ -5,16 +5,16 @@
 <div class="sub">El notebook <code>ejercicios/ej2_twap.ipynb</code> celda a celda: código, salidas, razonamientos, comprobaciones y opiniones, en el mismo orden que el notebook.</div>
 <div class="band">
 <div><b>52</b>celdas reproducidas y comentadas</div>
-<div><b>0,544 pp</b>distancia media del DDQN al plan</div>
+<div><b>0,535 pp</b>distancia media del DDQN al plan</div>
 <div><b>0,521 pp</b>óptimo teórico de la recompensa</div>
 <div><b>γ = 0,5</b>buffer de 50.000 experiencias</div>
 </div>
 </div>
 <div class="meta">
-<div><b>Repositorio:</b> B6T3-rl_twap · rama <code>docs/ej2-notebook-explicado-pdf</code></div>
-<div><b>Notebook comentado:</b> versión del commit <code>c464152</code> («Consolidar ejercicio 2 con comparación de recompensas»), con las salidas tal y como están guardadas. No se ha reejecutado nada para este documento.</div>
+<div><b>Repositorio:</b> B6T3-rl_twap · rama <code>main</code></div>
+<div><b>Notebook comentado:</b> versión del commit <code>e8e6eee</code> (PR #7, «el notebook usa los pesos publicados salvo con REENTRENAR»), con las salidas tal y como están guardadas. No se ha reejecutado nada para este documento.</div>
 <div><b>Código fuente citado:</b> <code>src/envs/twap_env.py</code>, <code>src/agents/twap_agents.py</code>, <code>src/training/ej2.py</code> y sus dependencias del ejercicio 1.</div>
-<div><b>Generado:</b> 16 de noviembre de 2026 con <code>docs/ej2_explicado/build_pdf.py</code>.</div>
+<div><b>Generado:</b> 17 de noviembre de 2026 con <code>docs/ej2_explicado/build_pdf.py</code>.</div>
 </div>
 
 === preliminares ===
@@ -68,8 +68,8 @@ Convenciones: en el texto se usa la coma decimal, como en el notebook. Las salid
 
 <div class="box ojo">
 
-<span class="lbl">Ojo · algunas cifras del texto son de una ejecución anterior</span>
-El historial de git muestra que los textos de «Lectura» se escribieron sobre una ejecución anterior del notebook (commit `0ce110a`: el agente quedaba a 0,535 pp del plan y se guardaron sus pesos en `ej2_ddqn.weights.h5`). En el commit consolidado (`c464152`) el notebook se volvió a ejecutar y el agente obtuvo 0,544 pp, pero algunos textos conservan cifras antiguas (frontera +0,008, correlación 0,994, diferencia de 0,014 pp…). Las **salidas son las que mandan**. Cada caso se señala en su celda y la sección final «Revisión crítica» los resume todos. Ninguno cambia las conclusiones.
+<span class="lbl">Ojo · el notebook no reentrena por defecto</span>
+Desde la PR #7, la celda 21 **carga los pesos publicados** (`ej2_ddqn.weights.h5`) y el historial de su entrenamiento en vez de entrenar. El motivo: TensorFlow no entrena de forma idéntica en todas las máquinas. Con la misma semilla, el notebook reejecutado en otra máquina obtuvo un agente a 0,544 pp en lugar de 0,535, y sus salidas dejaron de coincidir con los textos de «Lectura» y con el apéndice. Con los pesos publicados, **textos, salidas, apéndice y guía de estudio dan las mismas cifras** en cualquier máquina. Con `REENTRENAR = True` se entrena desde cero (celda 21).
 
 </div>
 
@@ -186,13 +186,13 @@ Un episodio puede acabar porque se completa la orden (**terminated**, final natu
 
 | Qué | Valor | Dónde |
 |---|---|---|
-| Distancia media al plan del DDQN del ejercicio 2 | 0,544 pp (0,259 títulos) | celda 25 |
+| Distancia media al plan del DDQN del ejercicio 2 | 0,535 pp (0,257 títulos) | celda 25 |
 | Óptimo teórico (TWAP de redondeo) | 0,521 pp (0,250 títulos) | celda 11 |
 | TWAP del enunciado | 0,852 pp (0,408 títulos) | celda 11 |
 | DDQN del ejercicio 1 (misma red y estado) | 27,9 pp (13,8 títulos) | celda 25 |
 | Órdenes completadas por el DDQN | 150 de 150 | celda 25 |
 | Regularidad de las compras (CV de la separación) | 0,041 (TWAP: 0,040) | celda 25 |
-| Correlación del slippage con el TWAP | 0,995 | celda 39 |
-| Frontera aprendida | ν − τ = +0,0070 (paralela a la diagonal) | celda 36 |
-| Cuándo aprende la política | hacia el episodio 100–120 de 300 | celda 21 |
+| Correlación del slippage con el TWAP | 0,994 | celda 39 |
+| Frontera aprendida | ν − τ = +0,0084 (casi paralela a la diagonal) | celda 36 |
+| Cuándo aprende la política | hacia el episodio 100 de 300 | celdas 21 y 22 |
 | Hiperparámetros elegidos | γ = 0,5; buffer 50.000; 300 episodios | celdas 42–47 |
