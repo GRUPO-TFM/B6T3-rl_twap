@@ -84,6 +84,81 @@ en `4cbc2ce`). Se abre en cualquier navegador y funciona sin conexión.
 
 ---
 
+## 0.1 Resumen de la configuración del entrenamiento
+
+### Lo común a los dos ejercicios
+- **Algoritmo:** Double DQN.
+  - **La red:** recibe el estado → capa de 64 neuronas ReLU → capa de 64 neuronas ReLU → 2 salidas: Q(esperar) y Q(comprar).
+  - **El "Double":** una red elige la mejor acción futura y otra (la **red objetivo**) la valora, para no sobrestimar.
+- **Ajuste de la red:**
+  - optimizador Adam con **α = 10⁻³**, minimizando el error cuadrático medio;
+  - cada **8 pasos** aprende con un **lote de 32** experiencias sacadas al azar de la memoria (*buffer*). Cada experiencia se reutiliza unas 4 veces;
+  - cada **80 pasos** se copia la red principal en la red objetivo.
+- **Episodio:** una orden simulada en un día y una hora al azar de **train (60 días de 2018)**.
+  - Dura N = 400–600 pasos de 5 s (unos 500 de media) y hay que comprar V = 30–75 títulos.
+  - Ejemplo de cuenta: 100.000 pasos ÷ ~500 pasos por orden ≈ 200 órdenes.
+- **ε (exploración):**
+  - **Cuánto explora:** en cada paso, con probabilidad ε hace una acción al azar y, si no, la que su red considera mejor (la de mayor Q).
+  - **Calendario:** ε empieza en **1** (todo al azar) y baja **en línea recta**, un poco al final de cada orden, hasta **0,05**; luego se queda ahí. Nunca baja de 0,05.
+  - **Qué hace al explorar:** no tira una moneda. Compra con probabilidad **títulos pendientes / pasos restantes**, el ritmo justo para acabar a tiempo (exploración "dirigida"). Una moneda al 50 % compraría la orden en el primer 20 % del plazo, y una probabilidad fija deja la mitad sin terminar.
+  - **Al evaluar (validación y test), ε = 0:** nunca explora.
+- **Evaluación:** sin exploración, en **órdenes fijas** (semillas fijas). Todas las políticas se miden en las mismas órdenes y se comparan orden a orden (diferencia emparejada con IC 95 %).
+
+### Ejercicio 1
+
+| Pieza | Valor |
+|---|---|
+| Estado | τ (tiempo restante) y ν (volumen restante), en fracción |
+| Recompensa | En cada compra, el ahorro frente al VWAP de la orden (pb × fracción de la orden). Sumada en una orden = −slippage. Si al final quedan títulos: se compran al último ask + multa de **50 pb × fracción pendiente** |
+| Antes de entrenar | Memoria llena con **100.000 pasos** de exploración pura (≈ 200 órdenes al azar) |
+| Episodios de entrenamiento | **400** |
+| ε | De 1 a 0,05 en los primeros **240** episodios (el 60 %); 0,05 en los 160 restantes |
+| γ | **0,999** (mira ~1.000 pasos: ve la multa del final) |
+| Buffer | **100.000** pasos |
+| Neuronas | 64 por capa |
+
+**Cómo se eligió:**
+- **Rejilla:**
+  - 3 γ (0,95; 0,99; 0,999) × 2 α (10⁻³; 10⁻⁴) × 2 tamaños de red (16; 64) × 2 buffers (20.000; 100.000) = **24 configuraciones**;
+  - × 2 semillas = **48 entrenamientos** de 400 episodios;
+  - criterio: **retorno medio en 150 órdenes fijas de validación**;
+  - 13 de 24 configuraciones no completan las órdenes: con γ bajo no ven la multa y con α bajo tardan demasiado en aprenderla (miopía).
+- **Tamaño de la red:** 4, 8, 16, 32 y 64 neuronas × 3 semillas. Con 4 ya completa; con 64 el resultado es el más estable entre semillas.
+- **Número de episodios:** 400, 800 y 1.200 × 3 semillas. Entrenar más no mejora.
+- **Evaluación final:** 300 órdenes en cada conjunto (train, validación y test), frente al TWAP.
+
+### Ejercicio 4
+
+| Pieza | Valor |
+|---|---|
+| Estado | τ, ν, **spread** y **desequilibrio** del libro (4 entradas a la red) |
+| Recompensa | **r = −\|e\| − λ · c**: distancia al plan TWAP (pp) más λ veces el coste de la compra frente al ask medio de los 10 pasos siguientes (pb). Al final, multa **P = 10** por cada pp de la orden sin comprar |
+| Antes de entrenar | **12.500 pasos** de exploración pura (≈ 25 órdenes) |
+| Episodios de entrenamiento | **300** |
+| ε | De 1 a 0,05 en los primeros **150** episodios (el 50 %); 0,05 en los 150 restantes |
+| γ | **0,9** |
+| λ | **3** |
+| Buffer | **50.000** pasos |
+| Mejor checkpoint | Cada **20 episodios** se evalúa sin exploración en **20 órdenes fijas de validación** y se guarda la mejor red. El agente final es esa red, no la del último episodio |
+| Agente final | Semilla 0 |
+
+**Cómo se eligió:**
+- **Heredado del ejercicio 2:** buffer, 300 episodios y ε en el 50 % del entrenamiento. Allí se eligieron con barridos y 3 semillas; el agente converge hacia el episodio 150.
+- **Experimentos propios del ejercicio 4:** 3 semillas cada uno, medidos en **150 órdenes de validación**:
+  - **λ ∈ {0; 1; 3; 10; 30}:** λ = 3 es el más oportunista que completa el 100 %;
+  - **multa P ∈ {0; 10}:** sin multa deja órdenes a medias;
+  - **γ ∈ {0,5; 0,9}:** 0,9 es más fiable;
+  - **variables extra** (volatilidad y flujo de órdenes): no mejoran.
+- **Evaluación final:** las **mismas 150 órdenes de test** para todas las políticas: TWAP, DDQN del ejercicio 2, regla a mano y DDQN del ejercicio 4.
+- **Ampliación de órdenes en el bid:** **no hay entrenamiento nuevo**. Los mismos agentes deciden cuándo comprar en las mismas 150 órdenes; solo cambia cómo se ejecuta cada compra.
+
+**Cómo decirlo en una frase:** "Usamos la misma red en todos los ejercicios: dos capas de 64 neuronas. Cada agente se
+entrena con 300–400 órdenes simuladas de 2018. La exploración empieza al 100 % y baja hasta el 5 %, y cuando explora
+compra al ritmo justo para terminar. Los hiperparámetros se eligieron en validación con varias semillas, y el test
+solo se usó para el resultado final."
+
+---
+
 ## Diapositiva 3 · Ejercicio 1 · Cómo llegamos al agente
 
 **Titular:** "Recompensa de precio: lo difícil no fue la red, fue explorar y no ser miope".
