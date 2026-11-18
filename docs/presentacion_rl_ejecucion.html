@@ -401,7 +401,7 @@ svg .base { stroke: var(--ink-3); stroke-width: 1; }
 </section>
 
 <!-- ============================================================ 9. EJ4 LÓGICA -->
-<section class="slide" data-title="Ejercicio 4 · Diseño" data-time="40">
+<section class="slide" data-title="Ejercicio 4 · Diseño" data-time="45">
   <div class="kicker"><span class="dot" style="background:var(--ej4)"></span>Ejercicio 4 · Diseño (idea A)</div>
   <h2>Seguir el plan, pero eligiendo el momento: primero miramos si el libro anticipa el precio</h2>
   <div class="row">
@@ -420,13 +420,14 @@ svg .base { stroke: var(--ink-3); stroke-width: 1; }
     </div>
     <div class="col grow">
       <div class="chart-title">λ: el dial entre fiel al plan y oportunista (validación, 3 semillas)</div>
-      <div class="chart-sub">Abajo a la izquierda es mejor. λ = 30 se sale del gráfico (24 pp): deja de seguir el plan.</div>
+      <div class="chart-sub">Abajo a la izquierda es mejor. <b>Círculos huecos: λ = 3 con más variables</b> (volatilidad, flujo de órdenes o ambas). λ = 30 se sale del gráfico (24 pp).</div>
       <div class="chart" id="c-ej4-lambda"></div>
       <table class="tbl small">
         <tr><th>Lo que probamos</th><th>Resultado (validación)</th></tr>
         <tr><td>λ ∈ {0; 1; 3; 10; 30}</td><td><b>λ = 3</b>: el más oportunista que completa el 100 %. Con λ = 10, hasta el 61 % sin completar.</td></tr>
         <tr><td>Multa por pendiente P ∈ {0; 10}</td><td>Sin multa, 97,6 % completas: aprende a esperar y dejar órdenes a medias.</td></tr>
         <tr><td>γ ∈ {0,5; 0,9}</td><td>0,5: más barato pero menos fiable (94 % en la peor semilla).</td></tr>
+        <tr><td>Más variables: volatilidad 5 min, flujo de órdenes (OFI) o ambas</td><td>Pagan 0,04–0,16 pb menos, pero se alejan del plan (0,62–0,66 pp) y su objetivo empeora: <b>caen sobre la curva de λ</b>, sin mejora real. No entran.</td></tr>
       </table>
     </div>
   </div>
@@ -434,11 +435,12 @@ svg .base { stroke: var(--ink-3); stroke-width: 1; }
     <p>En el ejercicio 4 elegimos la idea A: un TWAP que elige el momento de cada compra. Antes de entrenar, miramos los datos: con spread de un tick, el ask tiende a subir; con dos o más, a bajar; y el desequilibrio del libro anticipa la dirección. La tendencia del último minuto no anticipa nada, así que no la usamos.</p>
     <p>El diseño: al estado le añadimos spread y desequilibrio, y a la recompensa del ejercicio 2 le restamos λ por el coste de cada compra frente al ask medio del siguiente minuto. Ese coste vale cero de media si se compra al azar, así que no premia comprar menos, solo comprar mejor.</p>
     <p>λ es un dial: con λ igual a cero tenemos el ejercicio 2; al subirlo, paga menos pero se aleja del plan. Elegimos 3, el más oportunista que todavía completa todas las órdenes. Por el camino vimos que hacía falta una multa por dejar títulos pendientes y que γ = 0,9 es más fiable que 0,5.</p>
+    <p>También probamos a darle más información: volatilidad y flujo de órdenes. Son los círculos huecos: pagan algo menos, pero se alejan más del plan, y caen justo sobre la curva de λ. Es lo mismo que subir λ un poco: no aprende nada nuevo. Por eso el agente final solo ve spread y desequilibrio.</p>
   </div>
 </section>
 
 <!-- ============================================================ 10. EJ4 RESULTADOS -->
-<section class="slide" data-title="Ejercicio 4 · Resultados" data-time="55">
+<section class="slide" data-title="Ejercicio 4 · Resultados" data-time="50">
   <div class="kicker"><span class="dot" style="background:var(--ej4)"></span>Ejercicio 4 · Resultados en test</div>
   <h2>El agente ahorra un 17 %, pero cómo se compra pesa más que cuándo</h2>
   <div class="row">
@@ -458,14 +460,13 @@ svg .base { stroke: var(--ink-3); stroke-width: 1; }
       <div class="chart-sub">Mismos 150 episodios para todos. Spread de 2 ticks: punto medio; de 1 tick: bid, salvo si domina el bid (entonces, cruzar). Sin ejecutar en ~50 s, se cruza.</div>
       <div class="legend"><span><i style="background:var(--neutral)"></i>Cruzar el spread</span><span><i style="background:var(--ej4)"></i>Orden en el bid</span><span><i style="background:var(--ink);height:2px;width:12px"></i>del modelo optimista al estricto</span></div>
       <div class="chart" id="c-ej4-pasiva"></div>
-      <p class="xs muted">Ampliación de variables: volatilidad y flujo de órdenes no mejoran el agente (se aleja más del plan; su objetivo empeora).</p>
       <div class="surprise"><b>Nos sorprendió</b>Una regla de tres líneas ahorra más que el agente. Y esperar en el bid ahorra todavía más: con esa ejecución, los cinco algoritmos acaban en torno a 1 pb.</div>
     </div>
   </div>
   <div class="notes">
     <p>En test, días de 2019 que no se usaron para nada, el agente paga 1,43 puntos básicos frente a 1,72 del TWAP: un 17 % menos, y mejora en el 79 % de las órdenes. Apenas se aleja del plan, 0,57 frente a 0,54 del ejercicio 2. Dos órdenes de 150 quedaron incompletas, algo que una regla fija arreglaría.</p>
     <p>La sorpresa: una regla escrita a mano con la misma información, comprar si vas algo retrasado, el spread es de un tick y domina el bid, ahorra más del doble, aunque sigue peor el plan. El valor está en saber qué mirar del libro, más que en el algoritmo.</p>
-    <p>Probamos dos ampliaciones. Más variables en el estado, volatilidad y flujo de órdenes, no mejoran el agente: paga algo menos solo porque se aleja más del plan. La otra sí cambia el resultado: en lugar de cruzar el spread, dejar la orden en el bid y esperar a que alguien nos venda. Para saber si nos habrían ejecutado usamos los ficheros de operaciones del taller, con tres supuestos sobre nuestro puesto en la cola.</p>
+    <p>Probamos además otra ampliación, que sí cambia el resultado: en lugar de cruzar el spread, dejar la orden en el bid y esperar a que alguien nos venda. Para saber si nos habrían ejecutado usamos los ficheros de operaciones del taller, con tres supuestos sobre nuestro puesto en la cola.</p>
     <p>No es un entrenamiento nuevo: los mismos agentes deciden cuándo comprar en los mismos 150 episodios, y solo cambia cómo se ejecuta cada compra. El TWAP pasa de 1,72 a 1,00 puntos básicos, más del doble de lo que ahorra el agente, y se mantiene en abril y con el supuesto más estricto. La clave es no ponerse en el bid cuando el libro empuja al alza, porque esas órdenes casi no se ejecutan. Con esta ejecución, todos los algoritmos acaban en torno a 1 punto básico: cómo se compra pesa más que cuándo.</p>
   </div>
 </section>
@@ -777,10 +778,16 @@ chart("c-ej1-split", { w: 560, h: 220, m: { l: 50, r: 16, t: 20, b: 30 },
   const refs = [{ x: 0.852, y: 2.211, color: "var(--twap)", shape: "square", label: "TWAP", tip: "TWAP del enunciado: 0,852 pp · 2,21 pb" },
     { x: 0.535, y: 2.22, color: "var(--ej2)", shape: "diamond", label: "DDQN ej. 2", ldx: -9, lanchor: "end", ldy: -8, tip: "DDQN ej. 2: 0,535 pp · 2,22 pb" },
     { x: 0.857, y: 1.362, color: "var(--ink)", shape: "star", r: 7, label: "Regla a mano", ldx: 11, tip: "Regla escrita a mano: 0,857 pp · 1,36 pb" }];
-  chart("c-ej4-lambda", { w: 720, h: 300, m: { l: 52, r: 24, t: 12, b: 40 },
+  const FEAT = [["volatilidad", 0.615, 1.723, 99.1], ["flujo de órdenes", 0.642, 1.693, 99.3], ["volatilidad + flujo", 0.663, 1.611, 99.8]];
+  const feats = FEAT.map(([k, d, sl, c], i) => ({ x: d, y: sl, color: "var(--surface)", ring: "var(--ej4)", r: 6,
+    label: i === FEAT.length - 1 ? "más variables" : null, ldx: 10, ldy: 14,
+    tip: `λ = 3 + ${k} (media de 3 semillas)<br>${fmt(d, 3)} pp · ${fmt(sl)} pb · ${fmt(c, 1)} % completas<br>sobre la curva de λ: no mejora` }));
+  means.find(p => p.label === "λ = 3 (elegido)").ldx = -10;
+  means.find(p => p.label === "λ = 3 (elegido)").lanchor = "end";
+  chart("c-ej4-lambda", { w: 720, h: 280, m: { l: 52, r: 24, t: 12, b: 40 },
     x: { domain: [0.5, 1.0], ticks: [0.5, 0.6, 0.7, 0.8, 0.9, 1.0], fmt: v => fmt(v, 1), grid: true, label: "distancia al plan (pp) → menos fiel" },
     y: { domain: [1.0, 2.4], ticks: [1.0, 1.4, 1.8, 2.2], fmt: v => fmt(v, 1), label: "slippage (pb)" },
-    layers: [{ type: "line", pts: lm.map(r => [r.dev, r.slip]), color: "var(--ej4)", width: 1.5, opacity: 0.6 }, { type: "dots", pts: [...seeds, ...means, ...refs] }] });
+    layers: [{ type: "line", pts: lm.map(r => [r.dev, r.slip]), color: "var(--ej4)", width: 1.5, opacity: 0.6 }, { type: "dots", pts: [...seeds, ...means, ...feats, ...refs] }] });
 })();
 
 // Ej. 4 · diferencias emparejadas

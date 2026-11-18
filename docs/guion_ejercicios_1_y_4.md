@@ -5,7 +5,7 @@ en `4cbc2ce`). Se abre en cualquier navegador y funciona sin conexión.
 
 - **← / →**: pasar diapositivas · **G**: abrir el guion corto debajo de cada diapositiva · **T**: tema claro u oscuro.
 - **Tus diapositivas:** la **3 y la 4** (ejercicio 1) y la **9 y la 10** (ejercicio 4).
-- **Tiempo previsto:** 35 + 35 s para el ejercicio 1 y 40 + 55 s para el ejercicio 4, unos **2 min 45 s** en total.
+- **Tiempo previsto:** 35 + 35 s para el ejercicio 1 y 45 + 50 s para el ejercicio 4, unos **2 min 45 s** en total.
   Este documento es más largo que eso: sirve para entender cada diapositiva y responder preguntas. Lo que hay que
   decir en voz alta está en los recuadros **"Qué decir"**.
 
@@ -318,6 +318,21 @@ alejarse del plan**. Para eso:
 - **λ = 3 (elegido):** 0,59 pp y 1,77 pb, con el 100 % de órdenes completas.
 - **λ = 10:** 0,94 pp y 1,20 pb, pero se deja órdenes a medias (en la peor semilla solo completa el 39 %).
 - **λ = 30:** se sale del gráfico (24 pp): deja de seguir el plan.
+- **Círculos huecos: λ = 3 con más variables en el estado** (media de 3 semillas, validación). Muestran que más
+  información no mejora el agente:
+
+  | Variante | Distancia al plan | Slippage | Completas |
+  |---|---|---|---|
+  | Agente final (spread + desequilibrio) | 0,59 pp | 1,77 pb | 100 % |
+  | + volatilidad de 5 min | 0,62 pp | 1,72 pb | 99,1 % |
+  | + flujo de órdenes (OFI) | 0,64 pp | 1,69 pb | 99,3 % |
+  | + las dos | 0,66 pp | 1,61 pb | 99,8 % |
+
+  - Pagan algo menos, pero **se alejan más del plan**, y los tres puntos caen **sobre la curva de λ**.
+  - Es decir, hacen lo mismo que subir un poco λ: son más oportunistas, no están mejor informados.
+  - El objetivo del agente (su retorno) empeora en las tres. Por eso no entran en el agente final.
+  - **Volatilidad:** cuánto se mueve el precio medio en los últimos 5 minutos.
+  - **Flujo de órdenes (OFI):** cuánto volumen entra en el bid menos el que entra en el ask en los últimos 15 s. Es decir, cómo **cambia** el libro, no cómo está.
 - **Referencias:**
   - **TWAP:** cuadrado, 0,85 pp y 2,21 pb.
   - **DDQN ej. 2:** rombo verde, 0,54 pp y 2,22 pb.
@@ -330,20 +345,24 @@ alejarse del plan**. Para eso:
 | λ ∈ {0; 1; 3; 10; 30} | **λ = 3**: el más oportunista que aún completa el 100 %. Con λ = 10, hasta un 61 % sin completar | λ es el dial entre fiel y oportunista |
 | Multa P ∈ {0; 10} | Sin multa, solo el 97,6 % completas: aprende a esperar y dejar órdenes a medias | Sin multa, esperar sale gratis |
 | γ ∈ {0,5; 0,9} | 0,5 paga algo menos, pero es menos fiable (94 % completas en la peor semilla) | Se elige la opción fiable |
+| Más variables: volatilidad, flujo de órdenes o ambas | Pagan 0,04–0,16 pb menos, pero se alejan del plan (0,62–0,66 pp) y caen sobre la curva de λ | Más información no es mejor agente: no entran |
 
-> **Qué decir (≈40 s)**
+> **Qué decir (≈45 s)**
 > "En el ejercicio 4 elegimos la idea A: un TWAP que elige el momento de cada compra. Antes de entrenar miramos los
 > datos: con spread de un tick, el ask tiende a subir; con dos o más, a bajar; y el desequilibrio del libro anticipa
 > la dirección. La tendencia del último minuto no anticipa nada, así que no la usamos. El diseño: añadimos al estado
 > spread y desequilibrio, y a la recompensa del ejercicio 2 le restamos λ por el coste de cada compra frente al ask
 > medio del minuto siguiente. Ese coste vale cero de media si se compra al azar: no premia comprar menos, solo comprar
 > mejor. λ es un dial: con cero tenemos el ejercicio 2; al subirlo, paga menos pero se aleja del plan. Elegimos 3,
-> el más oportunista que todavía completa todas las órdenes."
+> el más oportunista que todavía completa todas las órdenes. También probamos a darle más información, volatilidad y
+> flujo de órdenes: son los círculos huecos. Pagan algo menos, pero se alejan del plan y caen sobre la misma curva:
+> es como subir λ, no aprenden nada nuevo. Por eso el agente final solo ve spread y desequilibrio."
 
 ### Puntos clave
 1. **Primero mirar los datos, después entrenar.** El spread y el desequilibrio anticipan el precio; la tendencia, no.
 2. **λ es el dial** entre seguir el plan y buscar precio. Se eligió con 3 semillas en validación.
 3. **La multa y γ = 0,9** evitan que el agente aprenda a dejar órdenes a medias.
+4. **Más variables no mejoran el agente:** volatilidad y flujo de órdenes lo mueven por la curva de λ.
 
 ### Atención a una cifra
 Esta diapositiva dice "spread de 1 tick el **65 %** del tiempo" (datos de **train, 2018**). En la ampliación de la
@@ -418,10 +437,8 @@ diapositiva 10 se habla del **75 %** (datos de **2019**). Las dos son correctas:
 - **Para saber si nos habrían ejecutado** se usan dos ficheros del taller que no se habían usado: el libro de 3 niveles
   y todas las operaciones del mercado con su lado (comprador o vendedor). Solo cubren 2019.
 - **En abril de 2019**, días que no ha usado ningún ejercicio, el TWAP baja de 2,30 a 1,58 pb.
-- **La nota al pie (más variables):** añadir volatilidad y flujo de órdenes al estado no mejora el agente. Paga algo
-  menos solo porque se aleja más del plan.
 
-> **Qué decir (≈55 s)**
+> **Qué decir (≈50 s)**
 > "En test, días de 2019 que no se usaron para nada, el agente paga 1,43 puntos básicos frente a 1,72 del TWAP: un
 > 17 % menos, y mejora en el 79 % de las órdenes, casi sin alejarse del plan. Pero una regla escrita a mano con la
 > misma información ahorra más del doble. El valor está en saber qué mirar del libro, más que en el algoritmo.
