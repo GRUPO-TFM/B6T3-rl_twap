@@ -1,0 +1,75 @@
+
+/* ---- Ajustes para «Ejercicio 2 · Gráficas y cifras» (se añade tras ../ej2_explicado/estilo.css) ---- */
+@page {
+  margin: 15mm 15mm 16mm 15mm;
+  @bottom-left { content: "Ejercicio 2 · Gráficas, cifras e interpretación"; font: 8pt "Segoe UI", sans-serif; color: #8a8985; }
+}
+@page :first { @bottom-right { content: none; } @bottom-left { content: none; } }
+
+.g2 { font-size: 9.2pt; line-height: 1.45; }
+.g2 h1 { font-size: 15pt; margin: 6mm 0 2.5mm; padding-bottom: 1.2mm; border-bottom: 2px solid var(--ink); }
+.g2 h1.newpage { break-before: page; margin-top: 0; }
+.g2 h2 { font-size: 11pt; margin: 4.5mm 0 1.5mm; color: var(--blue); }
+.g2 h3 { font-size: 9.6pt; margin: 3mm 0 1mm; }
+.g2 table { border-collapse: collapse; width: 100%; margin: 1.5mm 0 3mm; font-size: 8.2pt; font-variant-numeric: tabular-nums; break-inside: avoid; }
+.g2 th, .g2 td { border-bottom: 1px solid #e3e2dc; padding: .7mm 1.6mm; text-align: left; vertical-align: top; }
+.g2 thead th { border-bottom: 1.5px solid #8a8985; font-weight: 650; background: #faf9f6; }
+.g2 td.n, .g2 th.n { text-align: right; }
+.g2 tr.hl td { background: var(--blue-bg); font-weight: 600; }
+.g2 tr.ok td { background: var(--green-bg); }
+.g2 .box { margin: 2mm 0 2.5mm; padding: 1.6mm 3.2mm .6mm; }
+.g2 .box table { font-size: 8pt; margin: 1mm 0 1.8mm; }
+
+/* cabecera de la primera página */
+.head { border-bottom: 1px solid var(--line); padding-bottom: 3mm; margin-bottom: 3mm; }
+.head .kicker { font-size: 8.5pt; letter-spacing: .14em; text-transform: uppercase; color: var(--blue); font-weight: 600; }
+.head .title { font-size: 23pt; font-weight: 700; line-height: 1.1; margin: 1.5mm 0 1mm; letter-spacing: -.01em; }
+.head .sub { font-size: 11pt; color: var(--muted); }
+.kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2.5mm; margin: 3.5mm 0 1mm; }
+.kpis div { border-top: 3px solid var(--blue); padding-top: 1.3mm; font-size: 7.8pt; color: var(--muted); line-height: 1.3; }
+.kpis div.ref { border-color: #8a8985; } .kpis div.good { border-color: var(--green); }
+.kpis b { display: block; color: var(--ink); font-size: 15pt; font-weight: 700; line-height: 1.15; }
+
+/* índice compacto */
+.toc2 { columns: 2; column-gap: 8mm; margin: 1mm 0 2mm; }
+.toc2 .toc-row { font-size: 8.6pt; line-height: 1.55; break-inside: avoid; }
+.toc2 .toc-row.lv1 { margin-top: 0; font-weight: 500; }
+
+/* figuras */
+figure { margin: 2.5mm auto 3mm; break-inside: avoid; }
+figure img { width: 100%; display: block; border: 1px solid #ecebe6; }
+figcaption { font-size: 7.9pt; color: #55544f; line-height: 1.35; margin-top: 1.2mm; text-align: left; }
+figcaption .src { color: #9a9993; }
+
+/* figura al lado de un texto */
+.side { display: flex; gap: 5mm; align-items: flex-start; break-inside: avoid; margin: 2mm 0; }
+.side > figure { flex: 0 0 auto; margin: 0; }
+.side > div { flex: 1; }
+.side > div > p:first-child { margin-top: 0; }
+
+/* fila de lectura rápida */
+.read { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm 5mm; margin: 1.5mm 0 3mm; break-inside: avoid; }
+.read div { border-left: 2px solid var(--line); padding-left: 2.5mm; font-size: 8.6pt; line-height: 1.38; }
+.read div b:first-child { display: block; color: var(--ink); }
+
+.eq { margin: 1mm 0 2mm; }
+.small { font-size: 8.2pt; color: #4b4a46; }
+.qa p { margin: 0 0 1.2mm; text-align: left; }
+.qa p b:first-child { color: var(--blue); }
+.keep { break-inside: avoid; }
+
+/* figura flotante: el texto la rodea y el bloque puede partirse entre páginas */
+.side.flow { display: block; break-inside: auto; }
+.side.flow > figure { float: left; margin: 0 5mm 2mm 0; }
+.side.flow > div { display: block; }
+.side.flow::after { content: ""; display: block; clear: both; }
+
+/* tabla a la izquierda y lectura a la derecha, bajo una figura a todo el ancho */
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; align-items: start; break-inside: avoid; margin: 0 0 2mm; }
+.pair table { margin-top: 0; }
+.pair p:first-child { margin-top: 0; }
+figure + .pair { margin-top: -0.5mm; }
+
+/* letras griegas: en Segoe UI γ parece una «y» y ν una «v» */
+.gr { font-family: "Cambria Math", Cambria, "Times New Roman", serif; font-size: 1.06em; text-transform: none; }
+.lbl .gr { text-transform: none; }
